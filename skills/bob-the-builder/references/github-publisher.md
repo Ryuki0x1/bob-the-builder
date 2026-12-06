@@ -32,12 +32,12 @@ Before writing `README.md`, scan the actual repository so the README reads like 
 ## Step 4: Structured `README.md` Blueprint
 Assemble `README.md` with:
 1. Centered SVG banner (`./assets/banner.svg`) + logo (if created) + 1–2 sentence hook.
-2. Verified shields.io badges matching user preference (`flat`, `flat-square`, or `for-the-badge` — license, stack, CI/test status; only include live GitHub stat badges when a real `owner/repo` exists).
+2. Verified shields.io badges wrapped in working `<a href="...">` links (never leave unlinked dead image badges).
 3. **Visual Preview / Screenshots** (for UI apps) & **Core Features** (implemented only).
-4. **Architecture** (verified Mermaid diagram + directory/module guide).
+4. **Architecture** (verified horizontal Mermaid diagram + directory/module guide).
 5. **Quickstart & Secrets Setup** (verified commands actually run in this session; Infisical `infisical run` or `.env.example` instructions).
 6. **Verified Free-Tier / Deployment Notes** (if `budget.mode == "free_tier_only"`).
-7. **License & Contributing** + centered SVG footer (`./assets/footer.svg`).
+7. **License & Contributing** + clickable SVG footer (`./assets/footer.svg` — avoid duplicating the footer signature in plain text below it).
 
 ## Step 5: Context-Aware Sanitization & Publish Gate (`confirm` vs `auto`)
 1. Run `python <skill_dir>/scripts/btb_sanitize.py --workspace . --dry-run` first to preview removed scratch dirs (`.btb/`, `.archify/`, caches, logs), preserved essentials (`Dockerfile`, `.env.example`, `assets/`, lockfiles), and `.gitignore` updates.

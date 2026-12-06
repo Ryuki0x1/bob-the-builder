@@ -131,7 +131,7 @@ def build_claude_plugin(root: Path, standalone: bool) -> None:
         (root / "README.md").write_text(
             f"# Bob-the-Builder (BTB) — Claude Code Plugin\n\n"
             f"Install via Claude Code Marketplace from `{REPO_URL}`:\n\n"
-            f"```text\n/plugin marketplace add Ryuki0x1/bob-the-builder\n/plugin install bob-the-builder\n```\n",
+            f"```text\n/plugin marketplace add Ryuki0x1/bob-the-builder\n/plugin install bob-the-builder@ryuki0x1-bob-the-builder\n```\n",
             encoding="utf-8",
         )
 
@@ -164,7 +164,8 @@ def build_codex_plugin(root: Path, standalone: bool) -> None:
         write_specialist_agents(root / "agents", fmt="codex_toml")
         (root / "README.md").write_text(
             f"# Bob-the-Builder (BTB) — OpenAI Codex Plugin\n\n"
-            f"Register from the repository marketplace (`.agents/plugins/marketplace.json`) or copy `plugins/codex/` into your Codex plugins directory.\n\n"
+            f"Install directly from GitHub marketplace or copy `plugins/codex/`:\n\n"
+            f"```bash\ncodex plugin marketplace add Ryuki0x1/bob-the-builder\ncodex plugin add bob-the-builder@ryuki0x1-plugins\n```\n\n"
             f"- Skill entrypoint: `./skills/bob-the-builder/SKILL.md`\n"
             f"- Subagent TOMLs: `./agents/btb-*.toml`\n",
             encoding="utf-8",
