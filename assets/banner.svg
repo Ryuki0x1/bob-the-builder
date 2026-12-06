@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" fill="none">
+  <defs>
+    <pattern id="btb-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="260" rx="18" fill="#0F172A"/>
+  <rect width="1200" height="260" rx="18" fill="url(#btb-grid)" opacity="0.65"/>
+  <rect x="1" y="1" width="1198" height="258" rx="17" stroke="#334155" stroke-width="2"/>
+  <rect x="0" y="36" width="6" height="188" rx="3" fill="#F59E0B"/>
+  <rect x="64" y="40" width="172" height="28" rx="14" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="150.0" y="58" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600" fill="#F59E0B">UNIVERSAL SKILL.MD</text>
+  <text x="64" y="128" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-0.02em" fill="#F8FAFC">Bob-the-Builder (BTB)</text>
+  <text x="64" y="172" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="21" font-weight="400" fill="#94A3B8">Constraint-first, zero-hallucination, cross-harness autonomous builder skill</text>
+  <circle cx="1090" cy="130" r="56" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+  <path d="M1066 130L1082 146L1114 114" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

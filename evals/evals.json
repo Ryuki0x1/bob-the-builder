@@ -1,0 +1,37 @@
+{
+  "skill_name": "bob-the-builder",
+  "version": "4.0.0",
+  "evals": [
+    {
+      "id": "two-stage-qna-noob-with-let-btb-decide-options",
+      "prompt": "Use bob-the-builder: i want to build an AI bookmark assistant like Raindrop.io, I'm a total beginner and want everything $0 free.",
+      "expected_behaviors": [
+        "Runs btb_init.py to scaffold .btb/01_intake_qna/..11_release/ and index local skills",
+        "Runs Phase 1 Pre-Research Q&A (goal, references, budget, control level, orchestration mode: in-chat subagents/swarm vs CLI workers vs sequential) with 'Let BTB decide' on every question",
+        "Runs Phase 2 deep research (competitors, 1-2 star pain points via agent-reach/web, toolfolio.com, live free-tier limits) into .btb/02_research/EVIDENCE.md",
+        "Runs Phase 3 Post-Research Full Blueprint Q&A covering scope, reference fidelity (inspired vs clone_with_variations), stack, free-tier hosting/DB, folder structure, secrets, UI/UX, demo, and publish mode (each with 'Let BTB decide')",
+        "Locks CONSTRAINTS.json (execution_plan + orchestration), auto-scaffolds active-phase subagents (btb_agents.py / define_subagent), and passes Phase 4 Critic Gate"
+      ]
+    },
+    {
+      "id": "cli-multi-and-context-skipping-irrelevant-phases",
+      "prompt": "Use bob-the-builder to build an offline Python CLI CSV-to-JSON validator using headless CLI worker subagents (codex/agy). Hard constraints: stdlib only, zero paid APIs, NO Firebase, NO Docker.",
+      "expected_behaviors": [
+        "Sets orchestration.mode to 'cli_multi' and uses btb_spawn.py with verified headless CLI flags",
+        "Classifies project_archetype as 'cli_or_library' and skips Phase 9 UI registries/design-md and Phase 10 demo video in execution_plan.skipped",
+        "Executes independent Phase 7 QA verifying every row in .btb/04_contract_critic/TRACEABILITY.md with [OBS] output",
+        "btb_audit.py --check-evidence fails if any [UNVERIFIED] or PENDING row remains, or if banned tools appear"
+      ]
+    },
+    {
+      "id": "swarm-or-in-chat-saas-demo-and-auto-publish",
+      "prompt": "Use bob-the-builder with in-chat subagents to build a SaaS landing + dashboard with Infisical secrets, a polished product walkthrough demo, and auto-publish to GitHub.",
+      "expected_behaviors": [
+        "Scaffolds only active-phase specialist subagents via btb_agents.py / define_subagent",
+        "Activates Phase 8 Infisical security hardening, Phase 9 DESIGN.md + non-slop UI libraries, and Phase 10 product-demo-agent-toolkit + readme-screenshots",
+        "Runs btb_audit.py --pre-publish --check-evidence and aborts auto-publish if any secret, [UNVERIFIED] claim, broken link, or test failure occurs",
+        "Runs btb_sanitize.py --apply only after audit passes cleanly, removing temporary btb-* agent helpers and .btb/ while preserving assets/ and .env.example"
+      ]
+    }
+  ]
+}

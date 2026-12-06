@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 96" width="1200" height="96" fill="none">
+  <rect width="1200" height="96" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <rect x="28" y="32" width="6" height="32" rx="3" fill="#F59E0B"/>
+  <text x="50" y="54" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="18" font-weight="600" fill="#F8FAFC">Bob-the-Builder (BTB)</text>
+  <text x="1164" y="53" text-anchor="end" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="14" font-weight="500" fill="#94A3B8">Verified, sanitized &amp; documented</text>
+</svg>
