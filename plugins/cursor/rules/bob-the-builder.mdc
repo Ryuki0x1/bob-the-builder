@@ -1,0 +1,12 @@
+---
+description: Activate Bob-the-Builder (BTB) autonomous project planning, two-stage Q&A, research, security, UI/UX, and publishing workflows when building or restructuring a project from scratch.
+globs: ""
+alwaysApply: false
+---
+
+# Bob-the-Builder (BTB) Workflow Trigger
+
+When planning, scaffolding, or building an end-to-end project:
+1. Load `skills/bob-the-builder/SKILL.md` and run `python skills/bob-the-builder/scripts/btb_init.py --workspace .`.
+2. Execute the Two-Stage Q&A (Phase 1 before research, Phase 3 after research) with *"Let BTB decide"* on every question.
+3. Enforce `.btb/CONSTRAINTS.json` (`execution_plan`, reference fidelity, verified free tiers) and run `btb_audit.py --check-evidence` before release.

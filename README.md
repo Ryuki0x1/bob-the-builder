@@ -5,18 +5,21 @@
 <h1 align="center">Bob-the-Builder (BTB)</h1>
 
 <p align="center">
-  <strong>Two-stage Q&amp;A, context-driven, zero-hallucination autonomous software company skill (Phases 0–11).</strong>
+  <strong>Two-stage Q&amp;A, context-driven, zero-hallucination autonomous software company skill &amp; multi-agent plugin (Phases 0–11).</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" />
-  <img src="https://img.shields.io/badge/Standard-Universal_SKILL.md-amber.svg" alt="Universal SKILL.md" />
-  <img src="https://img.shields.io/badge/Python-3.8%2B_Stdlib-green.svg" alt="Python 3.8+ Stdlib" />
+  <img src="https://img.shields.io/badge/Claude_Code-Plugin-orange.svg" alt="Claude Code Plugin" />
+  <img src="https://img.shields.io/badge/OpenAI_Codex-Plugin-black.svg" alt="OpenAI Codex Plugin" />
+  <img src="https://img.shields.io/badge/Gemini_CLI-Extension-blue.svg" alt="Gemini CLI Extension" />
+  <img src="https://img.shields.io/badge/Cursor-Plugin-purple.svg" alt="Cursor Plugin" />
+  <img src="https://img.shields.io/badge/Antigravity-Plugin-amber.svg" alt="Antigravity Plugin" />
 </p>
 
 ---
 
-**Bob-the-Builder (`bob-the-builder`)** turns any AI coding harness—Antigravity (`agy`), Codex, Claude Code, Cursor, or Gemini CLI—into an end-to-end engineering team with **two-stage Q&A**, **auto-created phase subagents**, and **context-gated Phases 0–11**. Every decision offers clear user customization **plus** a *"Let BTB decide"* option, and **no skill or optional phase is forced** unless the project context calls for it.
+**Bob-the-Builder (`bob-the-builder`)** turns any AI coding harness—**Claude Code**, **OpenAI Codex**, **Gemini CLI**, **Cursor**, or **Antigravity (`agy`)**—into an end-to-end engineering team with **two-stage Q&A**, **auto-created phase subagents**, and **context-gated Phases 0–11**. Every decision offers clear user customization **plus** a *"Let BTB decide"* option, and **no skill or optional phase is forced** unless the project context calls for it.
 
 ## Key Capabilities
 
@@ -46,26 +49,34 @@ flowchart TD
     P10 --> P11["Phase 11: Repo-Aware README, SVG Banners, Sanitize & Publish"]
 ```
 
-## Quickstart & Cross-Harness Install
+## Plugin & Skill Installation
+
+### Install as a Native Plugin (Recommended)
+
+| Agent / Harness | Install Command / Path | Manifest Used |
+|---|---|---|
+| **Claude Code** | `/plugin marketplace add Ryuki0x1/bob-the-builder` then `/plugin install bob-the-builder` | [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json) & [`plugins/claude/`](./plugins/claude/README.md) |
+| **OpenAI Codex** | Register via `.agents/plugins/marketplace.json` or install [`plugins/codex/`](./plugins/codex/README.md) | [`.agents/plugins/marketplace.json`](./.agents/plugins/marketplace.json) & [`.codex-plugin/plugin.json`](./.codex-plugin/plugin.json) |
+| **Gemini CLI** | `gemini extensions install https://github.com/Ryuki0x1/bob-the-builder` | [`gemini-extension.json`](./gemini-extension.json) & [`plugins/gemini/`](./plugins/gemini/README.md) |
+| **Cursor** | Import `https://github.com/Ryuki0x1/bob-the-builder` via Cursor Marketplace / GitHub plugin import or [`plugins/cursor/`](./plugins/cursor/README.md) | [`.cursor-plugin/plugin.json`](./.cursor-plugin/plugin.json) & [`rules/bob-the-builder.mdc`](./rules/bob-the-builder.mdc) |
+| **Antigravity (`agy`)** | Clone or point plugin loader at repo root | [`.antigravity-plugin/plugin.json`](./.antigravity-plugin/plugin.json) & [`rules/AGENTS.md`](./rules/AGENTS.md) |
+
+### Or Install Standalone Skill Folder (`bob-the-builder/`)
 
 ```bash
-# Antigravity (workspace .agents/skills)
 python scripts/install_skill.py --target antigravity-workspace --workspace /path/to/project
-
-# Codex (~/.codex/skills)
 python scripts/install_skill.py --target codex
-
-# Claude Code (~/.claude/skills)
 python scripts/install_skill.py --target claude
-
-# Universal ~/.agents/skills or Cursor (~/.cursor/skills)
-python scripts/install_skill.py --target agents
 python scripts/install_skill.py --target cursor
+python scripts/install_skill.py --target agents
 ```
 
-## Verification
+## Verification & Syncing Plugins
+
+Regenerate all plugin bundles from canonical `bob-the-builder/` and run the automated test suite:
 
 ```bash
+python -B scripts/build_plugins.py
 python -B -m unittest discover -s tests -v
 ```
 

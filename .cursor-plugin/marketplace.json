@@ -1,0 +1,13 @@
+{
+  "name": "ryuki0x1-cursor-plugins",
+  "owner": {
+    "name": "Ryuki0x1"
+  },
+  "plugins": [
+    {
+      "name": "bob-the-builder",
+      "version": "4.0.0",
+      "path": "./plugins/cursor"
+    }
+  ]
+}

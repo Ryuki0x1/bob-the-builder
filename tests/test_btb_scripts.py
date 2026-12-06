@@ -213,6 +213,62 @@ class TestBTBPackage(unittest.TestCase):
             self.assertTrue((dest / "SKILL.md").is_file())
             self.assertTrue((dest / "scripts" / "btb_audit.py").is_file())
 
+    def test_multi_agent_plugin_manifests_and_bundles(self) -> None:
+        canonical = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+
+        json_manifests = [
+            "gemini-extension.json",
+            ".claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+            ".codex-plugin/plugin.json",
+            ".agents/plugins/marketplace.json",
+            ".cursor-plugin/plugin.json",
+            ".cursor-plugin/marketplace.json",
+            ".antigravity-plugin/plugin.json",
+            "plugins/claude/.claude-plugin/plugin.json",
+            "plugins/codex/.codex-plugin/plugin.json",
+            "plugins/codex/plugin.json",
+            "plugins/gemini/gemini-extension.json",
+            "plugins/cursor/.cursor-plugin/plugin.json",
+        ]
+        for rel in json_manifests:
+            path = REPO_ROOT / rel
+            self.assertTrue(path.is_file(), f"Missing manifest {rel}")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.assertIsInstance(data, dict)
+
+        # Verify relative paths inside marketplaces and bundles resolve cleanly
+        claude_mkt = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        self.assertTrue((REPO_ROOT / claude_mkt["plugins"][0]["source"]).is_dir())
+
+        codex_mkt = json.loads((REPO_ROOT / ".agents" / "plugins" / "marketplace.json").read_text(encoding="utf-8"))
+        self.assertTrue((REPO_ROOT / codex_mkt["plugins"][0]["source"]["path"]).is_dir())
+
+        cursor_mkt = json.loads((REPO_ROOT / ".cursor-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        self.assertTrue((REPO_ROOT / cursor_mkt["plugins"][0]["path"]).is_dir())
+
+        agy_manifest = json.loads((REPO_ROOT / ".antigravity-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertTrue((REPO_ROOT / agy_manifest["logo"]).is_file())
+
+        # Verify standalone bundles keep SKILL.md synchronized and include native extras
+        for skill_copy in (
+            REPO_ROOT / "skills" / "bob-the-builder" / "SKILL.md",
+            REPO_ROOT / "plugins" / "claude" / "skills" / "bob-the-builder" / "SKILL.md",
+            REPO_ROOT / "plugins" / "codex" / "skills" / "bob-the-builder" / "SKILL.md",
+            REPO_ROOT / "plugins" / "gemini" / "skills" / "bob-the-builder" / "SKILL.md",
+            REPO_ROOT / "plugins" / "cursor" / "skills" / "bob-the-builder" / "SKILL.md",
+        ):
+            self.assertTrue(skill_copy.is_file(), f"Missing {skill_copy}")
+            self.assertEqual(skill_copy.read_text(encoding="utf-8"), canonical)
+
+        self.assertTrue((REPO_ROOT / "plugins" / "claude" / "agents" / "btb-builder.md").is_file())
+        self.assertTrue((REPO_ROOT / "plugins" / "codex" / "agents" / "btb-builder.toml").is_file())
+        self.assertTrue((REPO_ROOT / "plugins" / "gemini" / "GEMINI.md").is_file())
+        mdc = (REPO_ROOT / "plugins" / "cursor" / "rules" / "bob-the-builder.mdc").read_text(encoding="utf-8")
+        self.assertIn("alwaysApply:", mdc)
+        self.assertIn("globs:", mdc)
+        self.assertIn("description:", mdc)
+
 
 if __name__ == "__main__":
     unittest.main()

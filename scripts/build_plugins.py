@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Build unified multi-harness root plugin manifests and standalone per-agent plugin bundles."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CANONICAL_SKILL = REPO_ROOT / "bob-the-builder"
+PLUGINS_DIR = REPO_ROOT / "plugins"
+
+sys.path.insert(0, str(CANONICAL_SKILL / "scripts"))
+import btb_agents  # noqa: E402
+
+PLUGIN_NAME = "bob-the-builder"
+PLUGIN_VERSION = "4.0.0"
+REPO_URL = "https://github.com/Ryuki0x1/bob-the-builder"
+AUTHOR = {"name": "Ryuki0x1", "url": "https://github.com/Ryuki0x1"}
+DESCRIPTION = (
+    "Context-driven, two-stage Q&A, zero-hallucination autonomous software company "
+    "orchestrator (Phases 0-11) with subagent auto-scaffolding, live free-tier research, "
+    "Infisical security, anti-slop UI/UX, optional demos, and GitHub publishing."
+)
+KEYWORDS = [
+    "agent-skills",
+    "autonomous-agents",
+    "project-planner",
+    "multi-agent",
+    "security",
+    "ui-ux",
+    "github-publisher",
+]
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def sync_skill_tree(target_skills_root: Path) -> None:
+    """Copy canonical bob-the-builder skill without __pycache__ into <target_skills_root>/bob-the-builder."""
+    dest = target_skills_root / PLUGIN_NAME
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(
+        CANONICAL_SKILL,
+        dest,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+    )
+
+
+def write_specialist_agents(target_dir: Path, fmt: str) -> None:
+    """Emit specialist BTB subagent definitions from btb_agents.ROLE_CATALOG."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for phase in sorted(btb_agents.ROLE_CATALOG.keys()):
+        name, desc, stage, prompt = btb_agents.ROLE_CATALOG[phase]
+        body = (
+            f"You are `{name}` working exclusively on stage `.btb/{stage}/`.\n\n"
+            f"{prompt}\n\n"
+            "Rules:\n"
+            "- Enforce `.btb/CONSTRAINTS.json` strictly.\n"
+            "- Tag verified tool/file outputs `[OBS]` and external URLs `[SRC:<url>]`; never fabricate unverified facts.\n"
+        )
+        if fmt == "claude_md":
+            (target_dir / f"{name}.md").write_text(
+                btb_agents.render_markdown_agent(name, desc, body, claude_style=True),
+                encoding="utf-8",
+            )
+        elif fmt == "md":
+            (target_dir / f"{name}.md").write_text(
+                btb_agents.render_markdown_agent(name, desc, body, claude_style=False),
+                encoding="utf-8",
+            )
+        elif fmt == "codex_toml":
+            (target_dir / f"{name}.toml").write_text(
+                btb_agents.render_codex_toml(name, desc, body),
+                encoding="utf-8",
+            )
+
+
+def build_gemini_context() -> str:
+    return """# Bob-the-Builder (BTB) — Gemini CLI Context
+
+Activate the `bob-the-builder` skill whenever the user wants to plan, research, design, build, harden, polish, or publish a complete software project or system.
+
+## Standing Invariants
+- **Two-Stage Q&A**: Interview the user *before* deep research (Phase 1) and *after* research (Phase 3), offering a *"Let BTB decide"* option on every choice.
+- **Reference Fidelity**: Ask whether each user-named reference should be an **inspired interpretation** or **closest clone with targeted variations**.
+- **Live Free-Tier & Primary-Source Proof**: Verify limits, versions, and APIs live into `.btb/02_research/EVIDENCE.md`; tag observed facts `[OBS]` and sources `[SRC:<url>]`.
+- **Context-Gated Activation**: Select only phases and skills matching `execution_plan` in `.btb/CONSTRAINTS.json`.
+"""
+
+
+def build_cursor_mdc() -> str:
+    return """---
+description: Activate Bob-the-Builder (BTB) autonomous project planning, two-stage Q&A, research, security, UI/UX, and publishing workflows when building or restructuring a project from scratch.
+globs: ""
+alwaysApply: false
+---
+
+# Bob-the-Builder (BTB) Workflow Trigger
+
+When planning, scaffolding, or building an end-to-end project:
+1. Load `skills/bob-the-builder/SKILL.md` and run `python skills/bob-the-builder/scripts/btb_init.py --workspace .`.
+2. Execute the Two-Stage Q&A (Phase 1 before research, Phase 3 after research) with *"Let BTB decide"* on every question.
+3. Enforce `.btb/CONSTRAINTS.json` (`execution_plan`, reference fidelity, verified free tiers) and run `btb_audit.py --check-evidence` before release.
+"""
+
+
+def build_claude_plugin(root: Path, standalone: bool) -> None:
+    write_json(
+        root / ".claude-plugin" / "plugin.json",
+        {
+            "$schema": "https://raw.githubusercontent.com/hesreallyhim/claude-code-json-schema/main/schemas/plugin.schema.json",
+            "name": PLUGIN_NAME,
+            "version": PLUGIN_VERSION,
+            "description": DESCRIPTION,
+            "author": {"name": AUTHOR["name"]},
+            "repository": REPO_URL,
+            "homepage": REPO_URL,
+            "license": "Apache-2.0",
+            "keywords": KEYWORDS,
+        },
+    )
+    if standalone:
+        sync_skill_tree(root / "skills")
+        write_specialist_agents(root / "agents", fmt="claude_md")
+        (root / "README.md").write_text(
+            f"# Bob-the-Builder (BTB) — Claude Code Plugin\n\n"
+            f"Install via Claude Code Marketplace from `{REPO_URL}`:\n\n"
+            f"```text\n/plugin marketplace add Ryuki0x1/bob-the-builder\n/plugin install bob-the-builder\n```\n",
+            encoding="utf-8",
+        )
+
+
+def build_codex_plugin(root: Path, standalone: bool) -> None:
+    manifest = {
+        "name": PLUGIN_NAME,
+        "version": PLUGIN_VERSION,
+        "description": DESCRIPTION,
+        "author": {"name": AUTHOR["name"]},
+        "skills": "./skills/",
+        "interface": {
+            "displayName": "Bob-the-Builder (BTB)",
+            "shortDescription": "Two-stage Q&A, context-gated end-to-end builder",
+            "category": "Developer Tools",
+            "capabilities": ["Interactive", "Write", "Read"],
+        },
+        "extensions": {
+            "com.openai": {
+                "interface": {
+                    "displayName": "Bob-the-Builder (BTB)",
+                }
+            }
+        },
+    }
+    write_json(root / ".codex-plugin" / "plugin.json", manifest)
+    if standalone:
+        write_json(root / "plugin.json", manifest)
+        sync_skill_tree(root / "skills")
+        write_specialist_agents(root / "agents", fmt="codex_toml")
+        (root / "README.md").write_text(
+            f"# Bob-the-Builder (BTB) — OpenAI Codex Plugin\n\n"
+            f"Register from the repository marketplace (`.agents/plugins/marketplace.json`) or copy `plugins/codex/` into your Codex plugins directory.\n\n"
+            f"- Skill entrypoint: `./skills/bob-the-builder/SKILL.md`\n"
+            f"- Subagent TOMLs: `./agents/btb-*.toml`\n",
+            encoding="utf-8",
+        )
+
+
+def build_gemini_plugin(root: Path, standalone: bool) -> None:
+    write_json(
+        root / "gemini-extension.json",
+        {
+            "$schema": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/packages/cli/schemas/gemini-extension.json",
+            "name": PLUGIN_NAME,
+            "version": PLUGIN_VERSION,
+            "description": DESCRIPTION,
+            "contextFileName": "GEMINI.md",
+        },
+    )
+    (root / "GEMINI.md").write_text(build_gemini_context(), encoding="utf-8")
+    if standalone:
+        sync_skill_tree(root / "skills")
+        write_specialist_agents(root / "agents", fmt="md")
+        (root / "README.md").write_text(
+            f"# Bob-the-Builder (BTB) — Gemini CLI Extension\n\n"
+            f"Install directly from GitHub:\n\n"
+            f"```bash\ngemini extensions install {REPO_URL}\n```\n\n"
+            f"Or locally from this folder:\n\n"
+            f"```bash\ngemini extensions install ./plugins/gemini\n```\n",
+            encoding="utf-8",
+        )
+
+
+def build_cursor_plugin(root: Path, standalone: bool) -> None:
+    write_json(
+        root / ".cursor-plugin" / "plugin.json",
+        {
+            "name": PLUGIN_NAME,
+            "version": PLUGIN_VERSION,
+            "description": DESCRIPTION,
+            "author": {"name": AUTHOR["name"]},
+            "skills": "./skills/",
+            "rules": "./rules/",
+        },
+    )
+    if standalone:
+        sync_skill_tree(root / "skills")
+        rules_dir = root / "rules"
+        rules_dir.mkdir(parents=True, exist_ok=True)
+        (rules_dir / "bob-the-builder.mdc").write_text(build_cursor_mdc(), encoding="utf-8")
+        (root / "README.md").write_text(
+            f"# Bob-the-Builder (BTB) — Cursor Plugin\n\n"
+            f"Install from `{REPO_URL}` via Cursor Marketplace / GitHub plugin import, or copy `plugins/cursor/skills/` and `plugins/cursor/rules/` into `.cursor/`.\n",
+            encoding="utf-8",
+        )
+
+
+def build_root_marketplaces_and_antigravity() -> None:
+    # Shared root skills, agents, and Cursor rules for direct repo-URL installs
+    sync_skill_tree(REPO_ROOT / "skills")
+    write_specialist_agents(REPO_ROOT / "agents", fmt="claude_md")
+    rules_dir = REPO_ROOT / "rules"
+    rules_dir.mkdir(parents=True, exist_ok=True)
+    (rules_dir / "bob-the-builder.mdc").write_text(build_cursor_mdc(), encoding="utf-8")
+    (rules_dir / "AGENTS.md").write_text(build_gemini_context(), encoding="utf-8")
+
+    # Claude Code marketplace index
+    write_json(
+        REPO_ROOT / ".claude-plugin" / "marketplace.json",
+        {
+            "$schema": "https://raw.githubusercontent.com/hesreallyhim/claude-code-json-schema/main/schemas/marketplace.schema.json",
+            "name": "ryuki0x1-bob-the-builder",
+            "version": PLUGIN_VERSION,
+            "description": "Bob-the-Builder (BTB) autonomous software engineering orchestrator plugin.",
+            "owner": {"name": AUTHOR["name"]},
+            "plugins": [
+                {
+                    "name": PLUGIN_NAME,
+                    "version": PLUGIN_VERSION,
+                    "description": DESCRIPTION,
+                    "source": "./plugins/claude",
+                }
+            ],
+        },
+    )
+
+    # Codex marketplace index
+    write_json(
+        REPO_ROOT / ".agents" / "plugins" / "marketplace.json",
+        {
+            "name": "ryuki0x1-plugins",
+            "description": "Curated Bob-the-Builder (BTB) plugin for OpenAI Codex.",
+            "plugins": [
+                {
+                    "name": PLUGIN_NAME,
+                    "source": {"source": "local", "path": "./plugins/codex"},
+                    "policy": {"installation": "AVAILABLE", "authentication": "ON_USE"},
+                    "category": "Developer Tools",
+                }
+            ],
+        },
+    )
+
+    # Cursor marketplace index
+    write_json(
+        REPO_ROOT / ".cursor-plugin" / "marketplace.json",
+        {
+            "name": "ryuki0x1-cursor-plugins",
+            "owner": {"name": AUTHOR["name"]},
+            "plugins": [
+                {
+                    "name": PLUGIN_NAME,
+                    "version": PLUGIN_VERSION,
+                    "path": "./plugins/cursor",
+                }
+            ],
+        },
+    )
+
+    # Antigravity native plugin manifest (isolated in .antigravity-plugin/ so root plugin.json doesn't collide)
+    write_json(
+        REPO_ROOT / ".antigravity-plugin" / "plugin.json",
+        {
+            "name": PLUGIN_NAME,
+            "displayName": "Bob-the-Builder (BTB)",
+            "version": PLUGIN_VERSION,
+            "description": DESCRIPTION,
+            "author": AUTHOR,
+            "homepage": REPO_URL,
+            "repository": REPO_URL,
+            "logo": "assets/btb-icon.svg",
+            "suggestedPrompts": [
+                "Use bob-the-builder to research, clarify constraints and references, and plan my project from scratch",
+                "Use bob-the-builder to build a $0 free-tier web app with Infisical secrets and non-slop UI",
+                "Use bob-the-builder to audit, sanitize, create diagrams/README, and publish this repo to GitHub",
+            ],
+        },
+    )
+    agy_icon = REPO_ROOT / "assets" / "btb-icon.svg"
+    shutil.copy2(CANONICAL_SKILL / "assets" / "btb-icon.svg", agy_icon)
+
+
+def main() -> int:
+    # Build unified root manifests
+    build_claude_plugin(REPO_ROOT, standalone=False)
+    build_codex_plugin(REPO_ROOT, standalone=False)
+    build_gemini_plugin(REPO_ROOT, standalone=False)
+    build_cursor_plugin(REPO_ROOT, standalone=False)
+    build_root_marketplaces_and_antigravity()
+
+    # Build standalone per-agent plugin bundles under plugins/{claude,codex,gemini,cursor}
+    build_claude_plugin(PLUGINS_DIR / "claude", standalone=True)
+    build_codex_plugin(PLUGINS_DIR / "codex", standalone=True)
+    build_gemini_plugin(PLUGINS_DIR / "gemini", standalone=True)
+    build_cursor_plugin(PLUGINS_DIR / "cursor", standalone=True)
+
+    print("Built unified root manifests and standalone plugins/{claude,codex,gemini,cursor} bundles.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

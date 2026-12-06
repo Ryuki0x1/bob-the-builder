@@ -1,0 +1,10 @@
+interface:
+  display_name: "Bob-the-Builder (BTB)"
+  short_description: "Constraint-first end-to-end project planner, builder & GitHub publisher"
+  icon_small: "./assets/btb-icon.svg"
+  icon_large: "./assets/btb-icon.svg"
+  brand_color: "#F59E0B"
+  default_prompt: "Use $bob-the-builder to research, plan, clarify every constraint and reference, build, polish, and prepare my project for GitHub."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,18 @@
+{
+  "name": "bob-the-builder",
+  "displayName": "Bob-the-Builder (BTB)",
+  "version": "4.0.0",
+  "description": "Context-driven, two-stage Q&A, zero-hallucination autonomous software company orchestrator (Phases 0-11) with subagent auto-scaffolding, live free-tier research, Infisical security, anti-slop UI/UX, optional demos, and GitHub publishing.",
+  "author": {
+    "name": "Ryuki0x1",
+    "url": "https://github.com/Ryuki0x1"
+  },
+  "homepage": "https://github.com/Ryuki0x1/bob-the-builder",
+  "repository": "https://github.com/Ryuki0x1/bob-the-builder",
+  "logo": "assets/btb-icon.svg",
+  "suggestedPrompts": [
+    "Use bob-the-builder to research, clarify constraints and references, and plan my project from scratch",
+    "Use bob-the-builder to build a $0 free-tier web app with Infisical secrets and non-slop UI",
+    "Use bob-the-builder to audit, sanitize, create diagrams/README, and publish this repo to GitHub"
+  ]
+}

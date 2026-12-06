@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bob-the-builder.local/constraints.schema.json",
+  "title": "BTB Project Constraints Charter",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_name",
+    "goal",
+    "user_experience_level",
+    "orchestration",
+    "execution_plan",
+    "budget",
+    "references",
+    "constraints",
+    "security",
+    "demo",
+    "publish"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "4.0" },
+    "project_name": { "type": "string", "minLength": 1 },
+    "goal": { "type": "string", "minLength": 1 },
+    "user_experience_level": {
+      "type": "string",
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "orchestration": {
+      "type": "object",
+      "required": ["mode", "cli_provider", "auto_scaffold_agents", "decision_owner"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["in_chat_subagents", "swarm", "cli_multi", "sequential"]
+        },
+        "cli_provider": {
+          "type": "string",
+          "enum": ["agy", "codex", "claude", "gemini", "auto", "none"]
+        },
+        "auto_scaffold_agents": { "type": "boolean" },
+        "decision_owner": {
+          "type": "string",
+          "enum": ["user", "btb_auto_with_confirm", "btb_auto"]
+        }
+      }
+    },
+    "execution_plan": {
+      "type": "object",
+      "required": ["project_archetype", "active_phases", "selected_skills", "skipped"],
+      "properties": {
+        "project_archetype": {
+          "type": "string",
+          "enum": [
+            "cli_or_library",
+            "backend_api_or_pipeline",
+            "web_app_or_saas",
+            "ai_agent_app",
+            "landing_or_static",
+            "agent_workspace_or_icm",
+            "mobile_or_desktop"
+          ]
+        },
+        "active_phases": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 11 }
+        },
+        "selected_skills": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["item", "reason"],
+            "properties": {
+              "item": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["mode", "verified_at"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["free_tier_only", "capped", "flexible"]
+        },
+        "max_monthly_usd": { "type": ["number", "null"] },
+        "approved_free_tier_services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["slot", "provider", "source_url"],
+            "properties": {
+              "slot": { "type": "string" },
+              "provider": { "type": "string" },
+              "limit_summary": { "type": "string" },
+              "source_url": { "type": "string" }
+            }
+          }
+        },
+        "verified_at": { "type": "string" }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name_or_url", "fidelity"],
+        "properties": {
+          "name_or_url": { "type": "string" },
+          "fidelity": {
+            "type": "string",
+            "enum": ["inspired", "clone_with_variations"]
+          },
+          "requested_variations": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": ["required_stack", "banned_tools", "non_negotiables"],
+      "properties": {
+        "required_stack": { "type": "array", "items": { "type": "string" } },
+        "banned_tools": { "type": "array", "items": { "type": "string" } },
+        "hosting_target": { "type": "string" },
+        "ui_registry_preference": { "type": "array", "items": { "type": "string" } },
+        "compliance_or_privacy": { "type": "array", "items": { "type": "string" } },
+        "non_negotiables": { "type": "array", "items": { "type": "string" } },
+        "license": { "type": "string" }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["secrets_manager"],
+      "properties": {
+        "secrets_manager": {
+          "type": "string",
+          "enum": ["infisical", "platform_native", "local_env_only", "none_needed"]
+        },
+        "auth_strategy": { "type": "string" }
+      }
+    },
+    "demo": {
+      "type": "object",
+      "required": ["requested", "format"],
+      "properties": {
+        "requested": { "type": "boolean" },
+        "format": {
+          "type": "string",
+          "enum": ["none", "product_video", "interactive_explainer", "terminal_walkthrough", "screenshots_and_gif"]
+        },
+        "toolkit": { "type": "string" }
+      }
+    },
+    "publish": {
+      "type": "object",
+      "required": ["publish_mode", "repo_visibility"],
+      "properties": {
+        "publish_mode": {
+          "type": "string",
+          "enum": ["confirm", "auto", "local_only"]
+        },
+        "repo_visibility": {
+          "type": "string",
+          "enum": ["public", "private", "undecided"]
+        },
+        "semantic_version": { "type": "string" },
+        "topics": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
