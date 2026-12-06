@@ -21,12 +21,13 @@ Before writing `README.md`, scan the actual repository so the README reads like 
 
 ## Step 3: Brand Marks, Banners, Screenshots & Diagrams
 1. **Logo & Favicon Suite**: If the project needs a real brand mark/app icon and `logo-design` (`kaankiziltug/logo-design-skill`) is installed, run its black-first SVG workflow, `svg_audit.py`, and `export_variants.py` (`favicon.ico`, PNG icons, monochrome/reversed lockups; on Windows run with `python`, not `python3`).
-2. **Header Banner & Footer SVGs**: Generate crisp dark/light-compatible SVG header & footer visuals:
+2. **Header Banner & Footer SVGs**: Generate animated retro SVG header & footer visuals (avoid generic boilerplate badges or filler text):
    ```bash
-   python <skill_dir>/scripts/btb_banner.py --title "<Project Name>" --subtitle "<One-line value prop>" --out-dir assets
+   python <skill_dir>/scripts/btb_banner.py --title "<Project Name>" --subtitle "<One-line value prop>" --author "<Author>" --out-dir assets
    ```
-3. **Screenshots & Diagrams**:
-   - Embed real captured UI screenshots in `assets/` (if web/UI app) and verified architecture/data-flow Mermaid diagrams (or `archify` exports) derived strictly from **implemented modules and routes**.
+3. **Screenshots & Horizontal Minimal Diagrams**:
+   - Embed real captured UI screenshots in `assets/` (if web/UI app).
+   - Use **horizontal (`flowchart LR`)** Mermaid diagrams with **minimal 1–3 word labels** grouped cleanly by stage (never tall vertical boxes stuffed with prose), or `archify` exports derived strictly from **implemented modules and routes**.
 
 ## Step 4: Structured `README.md` Blueprint
 Assemble `README.md` with:

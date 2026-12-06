@@ -201,10 +201,15 @@ class TestBTBPackage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "assets"
             out_dir.mkdir()
-            banner = btb_banner.render_banner_svg("A & B <Builder>", "Zero-cost & fast", "#F59E0B", "slate", "V1")
-            footer = btb_banner.render_footer_svg("A & B", "Verified", "#F59E0B", "light")
+            banner = btb_banner.render_banner_svg(
+                "A & B <Builder>", "Zero-cost & fast", "#F59E0B", "retro", "ryuki@btb"
+            )
+            footer = btb_banner.render_footer_svg("A & B", "Ryuki & Co", "#F59E0B", "light")
             self.assertIn("A &amp; B &lt;Builder&gt;", banner)
-            self.assertIn("<svg", footer)
+            self.assertIn("<animate", banner)
+            self.assertNotIn("PRODUCTION READY", banner)
+            self.assertIn("by Ryuki &amp; Co", footer)
+            self.assertIn("<animateTransform", footer)
 
     def test_installer_dry_run_and_copy(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

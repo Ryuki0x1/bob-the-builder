@@ -1,17 +1,87 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" fill="none">
   <defs>
-    <pattern id="btb-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="1"/>
+    <pattern id="btb-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#13203A" stroke-width="1"/>
     </pattern>
+    <pattern id="btb-scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.06"/>
+    </pattern>
+    <linearGradient id="sweep-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#22D3EE" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="frame-clip">
+      <rect width="1200" height="260" rx="18"/>
+    </clipPath>
   </defs>
-  <rect width="1200" height="260" rx="18" fill="#0F172A"/>
-  <rect width="1200" height="260" rx="18" fill="url(#btb-grid)" opacity="0.65"/>
-  <rect x="1" y="1" width="1198" height="258" rx="17" stroke="#334155" stroke-width="2"/>
-  <rect x="0" y="36" width="6" height="188" rx="3" fill="#F59E0B"/>
-  <rect x="64" y="40" width="172" height="28" rx="14" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5"/>
-  <text x="150.0" y="58" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600" fill="#F59E0B">UNIVERSAL SKILL.MD</text>
-  <text x="64" y="128" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-0.02em" fill="#F8FAFC">Bob-the-Builder (BTB)</text>
-  <text x="64" y="172" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="21" font-weight="400" fill="#94A3B8">Constraint-first, zero-hallucination, cross-harness autonomous builder skill</text>
-  <circle cx="1090" cy="130" r="56" fill="#1E293B" stroke="#334155" stroke-width="2"/>
-  <path d="M1066 130L1082 146L1114 114" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g clip-path="url(#frame-clip)">
+    <rect width="1200" height="260" rx="18" fill="#070B14"/>
+    <rect width="1200" height="260" fill="url(#btb-grid)"/>
+    <rect width="1200" height="260" fill="url(#btb-scan)"/>
+
+    <!-- Sweeping CRT blueprint beam -->
+    <rect x="-240" y="0" width="240" height="260" fill="url(#sweep-grad)">
+      <animate attributeName="x" from="-240" to="1200" dur="5.5s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Retro terminal header bar -->
+    <rect x="0" y="0" width="1200" height="40" fill="#0F172A" opacity="0.92"/>
+    <line x1="0" y1="40" x2="1200" y2="40" stroke="#1E293B" stroke-width="1.5"/>
+    <circle cx="34" cy="20" r="6" fill="#EF4444"/>
+    <circle cx="56" cy="20" r="6" fill="#F59E0B"/>
+    <circle cx="78" cy="20" r="6" fill="#22C55E"/>
+    <text x="104" y="25" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#94A3B8">ryuki0x1@btb:~/bob-the-builder</text>
+
+    <!-- Main retro headline + blinking block cursor -->
+    <text x="56" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" fill="#F59E0B" opacity="0.22">&gt; Bob-the-Builder (BTB)</text>
+    <text x="54" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" letter-spacing="-0.02em" fill="#F8FAFC">&gt; Bob-the-Builder (BTB)</text>
+    <rect x="54" y="140" width="52" height="4" rx="2" fill="#F59E0B">
+      <animate attributeName="width" values="52;140;52" dur="3.6s" repeatCount="indefinite"/>
+    </rect>
+    <text x="56" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#94A3B8">Two-stage Q&amp;A, context-gated, zero-hallucination builder.</text>
+    <rect x="56" y="196" width="11" height="18" rx="2" fill="#22D3EE">
+      <animate attributeName="opacity" values="1;1;0;0" dur="1.05s" repeatCount="indefinite"/>
+    </rect>
+    <text x="76" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#22D3EE" opacity="0.85">READY</text>
+
+    <rect x="56" y="226" width="16" height="5" rx="1.5" fill="#22D3EE" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></rect>
+  <rect x="82" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.22s" repeatCount="indefinite"/></rect>
+  <rect x="108" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.44s" repeatCount="indefinite"/></rect>
+  <rect x="134" y="226" width="16" height="5" rx="1.5" fill="#22D3EE" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.66s" repeatCount="indefinite"/></rect>
+  <rect x="160" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.88s" repeatCount="indefinite"/></rect>
+  <rect x="186" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></rect>
+  <rect x="212" y="226" width="16" height="5" rx="1.5" fill="#22D3EE" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></rect>
+  <rect x="238" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.22s" repeatCount="indefinite"/></rect>
+  <rect x="264" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.44s" repeatCount="indefinite"/></rect>
+  <rect x="290" y="226" width="16" height="5" rx="1.5" fill="#22D3EE" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.66s" repeatCount="indefinite"/></rect>
+  <rect x="316" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.88s" repeatCount="indefinite"/></rect>
+  <rect x="342" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></rect>
+  <rect x="368" y="226" width="16" height="5" rx="1.5" fill="#22D3EE" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></rect>
+  <rect x="394" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.22s" repeatCount="indefinite"/></rect>
+  <rect x="420" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.44s" repeatCount="indefinite"/></rect>
+  <rect x="446" y="226" width="16" height="5" rx="1.5" fill="#22D3EE" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.66s" repeatCount="indefinite"/></rect>
+  <rect x="472" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="0.88s" repeatCount="indefinite"/></rect>
+  <rect x="498" y="226" width="16" height="5" rx="1.5" fill="#F59E0B" opacity="0.25"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></rect>
+
+    <!-- Custom BTB Hard-Hat & Terminal Emblem -->
+    <g transform="translate(970, 56)">
+      <circle cx="96" cy="96" r="82" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="96" cy="96" r="72" stroke="#22D3EE" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.65">
+        <animateTransform attributeName="transform" type="rotate" from="0 96 96" to="360 96 96" dur="22s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Hard Hat -->
+      <path d="M56 84C56 61.909 73.909 44 96 44C118.091 44 136 61.909 136 84V88H56V84Z" fill="#F59E0B"/>
+      <rect x="46" y="85" width="100" height="11" rx="5.5" fill="#FBBF24"/>
+      <rect x="88" y="38" width="16" height="47" rx="4" fill="#FDE68A"/>
+      <!-- Retro Code Visor -->
+      <rect x="58" y="102" width="76" height="40" rx="8" fill="#070B14" stroke="#22D3EE" stroke-width="2.5"/>
+      <path d="M74 115L84 122L74 129" stroke="#22D3EE" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="92" y="125" width="20" height="4" rx="2" fill="#F59E0B">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1198" height="258" rx="17" stroke="#1E293B" stroke-width="2"/>
 </svg>
