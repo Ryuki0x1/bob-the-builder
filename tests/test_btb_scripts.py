@@ -46,6 +46,7 @@ class TestBTBPackage(unittest.TestCase):
             "references/context-selection.md",
             "references/research-methodology.md",
             "references/discovery-and-free-tier.md",
+            "references/qa-verification.md",
             "references/security-and-secrets.md",
             "references/product-demo-guide.md",
             "references/pod-routing.md",
@@ -71,6 +72,7 @@ class TestBTBPackage(unittest.TestCase):
             names = {s["name"]: s for s in found}
             self.assertIn("grilling", names)
             self.assertIn("pod_1_discovery_arch", names["grilling"]["pods"])
+            self.assertIn("pod_3_ui_ux", btb_init.classify_pods("impeccable", "Frontend layout craft audit"))
 
             btb_dir = btb_init.scaffold_btb_dir(ws, "DemoApp", found)
             self.assertTrue((btb_dir / "CONSTRAINTS.json").is_file())

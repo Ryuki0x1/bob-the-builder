@@ -1,33 +1,35 @@
 # Anti-Slop Design System & Premium UI/UX Craft (Phase 9 — Conditional)
 
-Activate Phase 9 only when the project has a visual UI (web, desktop, mobile, extension). Never force UI registries onto pure CLI tools or headless APIs. Always lock an explicit design system first to avoid AI template slop.
+Activate Phase 9 only when the project has a visual UI (web, desktop, mobile, extension). Never force UI registries onto pure CLI tools or headless APIs. Always lock an explicit design system first.
+
+If **`impeccable`** (`pbakaus/impeccable`), `ui-ux-pro-max`, or `unslop` exists in `.btb/SKILL_REGISTRY.json`, apply them alongside `DESIGN.md` (`impeccable context`, `impeccable shot`, `impeccable detect --json --scope layout`).
 
 ## 1. Lock Visual Identity with `DESIGN.md` (`awesome-design-md`)
 - Use **`VoltAgent/awesome-design-md`** (`https://github.com/voltagent/awesome-design-md`) as the structural blueprint for a project-root **`DESIGN.md`**.
-- Define concrete design tokens in `DESIGN.md` before writing UI components:
-  - **Visual Direction & World**: Grounded metaphor (editorial paper, precision telemetry, studio craft—never vague words like "modern/sleek").
-  - **Tinted Neutral Ramp**: Cohesive background, elevated surface, hairline border, muted text, and primary text.
-  - **Single Primary Accent + Semantic Tokens**: >= 4.5:1 WCAG AA text contrast verified.
-  - **Typography & Spacing**: Explicit font pairing (`16px` body, `1.5` line height, `tabular-nums` for metrics) on a strict **4px spacing grid**.
-- If `ui-ux-pro-max` or `unslop` exists in `.btb/SKILL_REGISTRY.json`, run them alongside `DESIGN.md` to audit and elevate every screen.
-- When the project needs a custom logo, app icon, or favicon suite and `logo-design` (`kaankiziltug/logo-design-skill`) is installed, route to it for black-first SVG construction, `svg_audit.py`, and `export_variants.py` (using `python` on Windows).
+- Define concrete tokens before writing UI components:
+  - **Visitor Mode**: *Persuade / Experience* (bold expressive landing/showcase) vs. *Operate / Read* (precision, predictable density for dashboards/docs).
+  - **Product World & Tinted Neutral Ramp**: Cohesive background, elevated surface, hairline border, muted text, primary text (tint secondary text from the surface hue—never dead neutral gray on colored backgrounds).
+  - **Single Primary Accent + Semantic Tokens**: >= 4.5:1 WCAG AA body contrast (>= 3:1 large text).
+  - **Typography & Browser Surfaces**: Intentional display/body/mono pairing (`65–75ch` measure, `16px` body, `tabular-nums` for metrics) plus **themed browser-native surfaces** (`::selection`, custom scrollbars, `:focus-visible` rings, caret, underline offset).
 
-## 2. Curated Non-Slop UI Library Matrix
+## 2. Craft Floor & Explicit Slop Bans (`impeccable/reference/craft-floor.md`)
+Refuse generic AI-template defaults unless explicitly requested by the user's brand:
+- **No lazy card grids or nested cards**: Never default the whole page to uniform icon+heading+text card boxes; never nest cards inside cards.
+- **No decorative kickers/numbers**: Omit gratuitous uppercase eyebrow labels above headings and decorative `01 / 02 / 03` numbering unless sequence carries real meaning.
+- **No cheap surface crutches**: No gradient text, no one-sided accent bars (`border-left: 4px solid` on rounded boxes), no zero-blur neobrutalist offset shadows (`4px 4px 0`) outside an actual neobrutalist brief, no unauthored glow halos, no fake sparklines/progress rings as filler, and no emoji standing in for an SVG icon system.
+- **Clean Typography & Rhythm**: Strict `4px` spacing scale with deliberate contrast between tight groups and generous separation (more space *above* a heading than *below* it).
+- **Custom Logo & Icons**: When the project needs a custom logo, app icon, or favicon suite and `logo-design` (`kaankiziltug/logo-design-skill`) is installed, run its black-first SVG workflow, `svg_audit.py`, and `export_variants.py` (using `python` on Windows).
 
-Recommend verified registries matched to the project type (and search **`https://toolfolio.com`** when specialized components or design tools fit the brief):
+## 3. Curated Non-Slop UI Library Matrix
+Recommend verified registries matched to the project type (and search **`https://toolfolio.com`** when specialized components fit):
 
 | Project Category | Recommended Open-Source / Free Registries | Best Fit |
 |---|---|---|
-| **AI Chat, Agents & Workflows** | **assistant-ui** (React chat runtime + tool UIs + thread approvals), **AI Elements** (plans, tasks, tools, workflow canvas on Tailwind + shadcn/ui + AI SDK), **CopilotKit** (app-aware React/Next.js copilots) | Agentic apps, multi-step tool UIs, human-in-the-loop approvals |
-| **General App UI & Dashboards** | **shadcn/ui** (Tailwind + Radix/Base UI owned primitives), **BoardUI** (data-heavy dashboards with React Aria + TanStack Table + chat components), **daisyUI** (free semantic Tailwind classes + themes/dark mode) | SaaS apps, admin panels, data tables, fast clean theming |
-| **Animations & Landing Pages** | **RareUI** (`rareui.com` / `swamimalode07/rare-ui` — Tailwind + Motion + shadcn CLI/MCP unique components, honors `prefers-reduced-motion`), **Magic UI** (`magicui.design`), **Aceternity UI** (`ui.aceternity.com`), **React Bits** | Marketing heroes, signature micro-interactions, showcase sections |
+| **AI Chat, Agents & Workflows** | **assistant-ui**, **AI Elements**, **CopilotKit** | Agentic apps, tool UIs, thread approvals, copilot panels |
+| **General App UI & Dashboards** | **shadcn/ui**, **BoardUI**, **daisyUI** | SaaS apps, data tables, admin panels, clean dark/light themes |
+| **Animations & Landing Pages** | **RareUI**, **Magic UI**, **Aceternity UI**, **React Bits** | Marketing heroes, signature micro-interactions, showcase motion |
 
-**Rules for Using Component Registries:**
-- Prefer copy/CLI-owned primitives (`shadcn` CLI / Tailwind classes) over bloated opaque runtime wrappers.
-- Never mix conflicting design systems randomly—pick one foundation (`shadcn/ui` or `daisyUI`) and layer targeted accent pieces (`RareUI` / `Magic UI` / `assistant-ui`) coherently using `DESIGN.md` tokens.
-- Verify package names, CLI commands, and Tailwind v3/v4 compatibility against live official docs before installing.
+Pick one coherent foundation (`shadcn/ui` or `daisyUI`), layer targeted accent pieces cleanly via `DESIGN.md` tokens, and verify package/Tailwind versions live before installing.
 
-## 3. Structural Craft & Visual Verification
-- **Complete Interactive States**: Real loading skeletons, helpful empty states with primary action, and recoverable error banners.
-- **Accessibility & Responsive Polish**: Keyboard navigation (`:focus-visible`, `Escape`, `aria-label` on icon-only controls), `prefers-reduced-motion`, `44x44px` mobile touch targets, zero horizontal overflow across `375px`, `768px`, `1280px`, and `1440px`.
-- **Browser Inspection**: Start the dev server and inspect rendered desktop/mobile screenshots (via `browser` subagent or `playwright`) to catch overlap, contrast, or alignment bugs before Phase 10/11.
+## 4. Layout & Box Placement Verification
+After building/polishing UI, run both **Pass A (Spatial & Squint Assessment)** and **Pass B (Mechanical DOM Box/Overlap/Overflow/Contrast Scan)** in [qa-verification.md](qa-verification.md) across `375px`, `768px`, `1280px`, and `1440px` before moving to Phase 10/11.

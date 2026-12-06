@@ -51,6 +51,7 @@ POD_KEYWORDS: dict[str, tuple[str, ...]] = {
         "lint",
     ),
     "pod_3_ui_ux": (
+        "impeccable",
         "ui-ux",
         "unslop",
         "awesome-design-md",
@@ -246,7 +247,7 @@ def scaffold_btb_dir(workspace: Path, project_name: str, registry: list[dict[str
         ("04_contract_critic", "../CONSTRAINTS.json, ../03_blueprint_qna/BLUEPRINT_QNA.md", "Context execution_plan, SPEC & TRACEABILITY lock, auto-subagents, Critic Gate", "SPEC.md, TRACEABILITY.md"),
         ("05_architecture", "../CONSTRAINTS.json, ../04_contract_critic/SPEC.md", "Modules, ICM layout, ADRs, time-boxed spikes, primary-source upskilling", "ARCHITECTURE.md, DECISIONS.md, SKILL_NOTES.md"),
         ("06_engineering", "../CONSTRAINTS.json, ../05_architecture/ARCHITECTURE.md", "Scaffold, TDD/modular code, lint/typecheck", "STATUS.md"),
-        ("07_qa", "../CONSTRAINTS.json, ../04_contract_critic/TRACEABILITY.md", "Independent cold tests, edge/negative checks, fill [OBS] proofs", "QA_REPORT.md"),
+        ("07_qa", "../CONSTRAINTS.json, ../04_contract_critic/TRACEABILITY.md", "Aspect-by-aspect cold QA + UI box/layout placement audit, fill [OBS] proofs", "QA_REPORT.md"),
         ("08_security", "../CONSTRAINTS.json, repo manifests & source", "Conditional: Infisical/secrets, OWASP hardening, btb_audit.py", "AUDIT_LOG.md"),
         ("09_design", "../CONSTRAINTS.json, ../04_contract_critic/SPEC.md", "Conditional: DESIGN.md tokens, non-slop UI registries, logo/visual checks", "DESIGN_BRIEF.md"),
         ("10_demo", "../CONSTRAINTS.json, running app/build", "Conditional: readme-screenshots & product-demo-agent-toolkit/Remotion", "STORYBOARD.md"),

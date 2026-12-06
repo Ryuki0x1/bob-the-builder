@@ -19,7 +19,7 @@
       "expected_behaviors": [
         "Sets orchestration.mode to 'cli_multi' and uses btb_spawn.py with verified headless CLI flags",
         "Classifies project_archetype as 'cli_or_library' and skips Phase 9 UI registries/design-md and Phase 10 demo video in execution_plan.skipped",
-        "Executes independent Phase 7 QA verifying every row in .btb/04_contract_critic/TRACEABILITY.md with [OBS] output",
+        "Executes independent Phase 7 QA verifying every active aspect and row in .btb/04_contract_critic/TRACEABILITY.md with [OBS] output",
         "btb_audit.py --check-evidence fails if any [UNVERIFIED] or PENDING row remains, or if banned tools appear"
       ]
     },
@@ -28,7 +28,7 @@
       "prompt": "Use bob-the-builder with in-chat subagents to build a SaaS landing + dashboard with Infisical secrets, a polished product walkthrough demo, and auto-publish to GitHub.",
       "expected_behaviors": [
         "Scaffolds only active-phase specialist subagents via btb_agents.py / define_subagent",
-        "Activates Phase 8 Infisical security hardening, Phase 9 DESIGN.md + non-slop UI libraries, and Phase 10 product-demo-agent-toolkit + readme-screenshots",
+        "Activates Phase 8 Infisical security hardening, Phase 9 DESIGN.md + impeccable craft floor + two-pass UI box/layout placement QA, and Phase 10 product-demo-agent-toolkit + readme-screenshots",
         "Runs btb_audit.py --pre-publish --check-evidence and aborts auto-publish if any secret, [UNVERIFIED] claim, broken link, or test failure occurs",
         "Runs btb_sanitize.py --apply only after audit passes cleanly, removing temporary btb-* agent helpers and .btb/ while preserving assets/ and .env.example"
       ]

@@ -106,9 +106,9 @@ def render_banner_svg(
     <circle cx="78" cy="20" r="6" fill="#22C55E"/>
     <text x="104" y="25" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="{palette["subtitle"]}">{safe_prompt}</text>
 
-    <!-- Main retro headline + blinking block cursor -->
-    <text x="56" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" fill="{safe_accent}" opacity="0.22">&gt; {safe_title}</text>
-    <text x="54" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" letter-spacing="-0.02em" fill="{palette["title"]}">&gt; {safe_title}</text>
+    <!-- Main retro headline + aligned phosphor shadow -->
+    <text x="56" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" fill="{safe_accent}" opacity="0.35">&gt; {safe_title}</text>
+    <text x="54" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" fill="{palette["title"]}">&gt; {safe_title}</text>
     <rect x="54" y="140" width="52" height="4" rx="2" fill="{safe_accent}">
       <animate attributeName="width" values="52;140;52" dur="3.6s" repeatCount="indefinite"/>
     </rect>

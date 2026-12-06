@@ -22,7 +22,7 @@ Never load every phase or force every skill onto a project. In **Phase 4** (afte
 | `icm-architect` | Designing multi-phase agent pipelines, structured workspaces, or reorganizing messy repos | Small single-purpose script/app |
 | `openai/mcpfs` | Running on Linux/container with many trusted MCP servers causing context bloat | Running on Windows/macOS or non-MCP projects |
 | `infisical` | Project handles API keys, OAuth secrets, DB URLs, or multi-env (`dev`/`staging`/`prod`) deployments | Zero-secret static site or pure local offline CLI |
-| `awesome-design-md` | Project renders HTML/CSS/React/mobile UI | Pure headless CLI, backend API, or library |
+| `awesome-design-md` / `impeccable` | Project renders HTML/CSS/React/mobile UI | Pure headless CLI, backend API, or library |
 | `assistant-ui` / `AI Elements` / `CopilotKit` | UI includes AI chat, streaming tool calls, agent workflows, or copilot panels | Standard non-AI CRUD/marketing app |
 | `shadcn/ui` / `daisyUI` / `BoardUI` | Building general web apps, forms, tables, or data dashboards | Pure marketing animation hero or headless code |
 | `RareUI` / `Magic UI` / `Aceternity UI` / `React Bits` | Landing pages or apps needing intentional motion/signature micro-interactions | Dense utilitarian admin or CLI/API |

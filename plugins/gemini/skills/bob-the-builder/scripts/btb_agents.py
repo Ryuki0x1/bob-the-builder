@@ -35,9 +35,9 @@ ROLE_CATALOG: dict[int, tuple[str, str, str, str]] = {
     ),
     7: (
         "btb-qa",
-        "Independent QA verifier proving requirements and edge cases with observed test outputs.",
+        "Independent QA verifier running per-aspect tests and UI layout/box placement audits.",
         "07_qa",
-        "Read .btb/CONSTRAINTS.json and .btb/04_contract_critic/TRACEABILITY.md. Run tests and negative edge checks cold after final edits; record [OBS] proofs.",
+        "Read .btb/CONSTRAINTS.json, .btb/04_contract_critic/TRACEABILITY.md, and references/qa-verification.md. Run aspect-by-aspect QA tests cold after final edits (functional, data, API, security, UI box/layout placement, build) and record [OBS] proofs.",
     ),
     8: (
         "btb-security",
@@ -47,9 +47,9 @@ ROLE_CATALOG: dict[int, tuple[str, str, str, str]] = {
     ),
     9: (
         "btb-designer",
-        "Design director building DESIGN.md, non-slop UI registries, logo assets, and visual checks.",
+        "Design director building DESIGN.md, impeccable craft floor, non-slop UI registries, and visual checks.",
         "09_design",
-        "Read .btb/CONSTRAINTS.json and .btb/09_design/CONTEXT.md. Establish DESIGN.md, use approved UI registries, avoid AI slop, and inspect desktop/mobile views.",
+        "Read .btb/CONSTRAINTS.json and .btb/09_design/CONTEXT.md. Establish DESIGN.md, apply impeccable craft floor & non-slop registries, and pass two-pass layout/box placement QA.",
     ),
     10: (
         "btb-demo",

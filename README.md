@@ -47,9 +47,9 @@ flowchart LR
 - **Two-Stage Q&A Loop**: Interviews before research (Phase 1) and after research (Phase 3) across scope, reference fidelity (`inspired` vs. `clone_with_variations`), stack, verified `$0` free-tier services, folder tree, secrets, UI, demo, and publish mode—with **"Let BTB decide"** on every choice.
 - **Subagents & Multi-CLI Orchestration**: Supports **`in_chat_subagents`**, **`swarm`**, **`cli_multi`** (`agy`, `codex`, `claude`, `gemini` via `btb_spawn.py`), or **`sequential`**. Auto-scaffolds specialist workers strictly for `active_phases` (`btb_agents.py`).
 - **Context-Gated Execution**: Classifies `project_archetype` in `.btb/CONSTRAINTS.json` and skips irrelevant skills/phases automatically.
-- **Anti-Hallucination & Evidence Protocol**: Enforces `[OBS]` / `[SRC:<url>]` / `[UNVERIFIED]` tagging, `TRACEABILITY.md`, cold Phase 7 QA, and `btb_audit.py --check-evidence`.
+- **Anti-Hallucination & Aspect-by-Aspect QA**: Enforces `[OBS]` / `[SRC:<url>]` / `[UNVERIFIED]` tagging, `TRACEABILITY.md`, cold Phase 7 QA across every project aspect (logic, data, API, security, UI box/layout placement, build/perf, docs), and `btb_audit.py --check-evidence`.
 - **ICM Stage Memory**: Scaffolds `.btb/01_intake_qna/`–`.btb/11_release/` (`RinDig/icm-architect` pattern) with isolated `CONTEXT.md` contracts.
-- **Security, Anti-Slop UI & Product Demos**: Integrates **Infisical**, `VoltAgent/awesome-design-md`, curated non-slop UI registries (`shadcn/ui`, `daisyUI`, `BoardUI`, `RareUI`, `Magic UI`, `Aceternity UI`, `React Bits`, `assistant-ui`, `AI Elements`, `CopilotKit`), `logo-design`, `readme-screenshots`, `product-demo-agent-toolkit`, and `readme-skill` patterns.
+- **Security, Impeccable UI Craft & Product Demos**: Integrates **Infisical**, `pbakaus/impeccable` layout/box placement checks & craft floor, `VoltAgent/awesome-design-md`, curated non-slop UI registries (`shadcn/ui`, `daisyUI`, `BoardUI`, `RareUI`, `Magic UI`, `Aceternity UI`, `React Bits`, `assistant-ui`, `AI Elements`, `CopilotKit`), `logo-design`, `readme-screenshots`, `product-demo-agent-toolkit`, and `readme-skill` patterns.
 
 ## Plugin & Skill Installation
 

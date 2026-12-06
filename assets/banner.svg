@@ -34,9 +34,9 @@
     <circle cx="78" cy="20" r="6" fill="#22C55E"/>
     <text x="104" y="25" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#94A3B8">ryuki0x1@btb:~/bob-the-builder</text>
 
-    <!-- Main retro headline + blinking block cursor -->
-    <text x="56" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" fill="#F59E0B" opacity="0.22">&gt; Bob-the-Builder (BTB)</text>
-    <text x="54" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" letter-spacing="-0.02em" fill="#F8FAFC">&gt; Bob-the-Builder (BTB)</text>
+    <!-- Main retro headline + aligned phosphor shadow -->
+    <text x="56" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" fill="#F59E0B" opacity="0.35">&gt; Bob-the-Builder (BTB)</text>
+    <text x="54" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="44" font-weight="800" fill="#F8FAFC">&gt; Bob-the-Builder (BTB)</text>
     <rect x="54" y="140" width="52" height="4" rx="2" fill="#F59E0B">
       <animate attributeName="width" values="52;140;52" dur="3.6s" repeatCount="indefinite"/>
     </rect>
