@@ -16,22 +16,24 @@ sys.path.insert(0, str(CANONICAL_SKILL / "scripts"))
 import btb_agents  # noqa: E402
 
 PLUGIN_NAME = "bob-the-builder"
-PLUGIN_VERSION = "4.0.0"
+PLUGIN_VERSION = "5.0.0"
 REPO_URL = "https://github.com/Ryuki0x1/bob-the-builder"
 AUTHOR = {"name": "Ryuki0x1", "url": "https://github.com/Ryuki0x1"}
 DESCRIPTION = (
-    "Context-driven, two-stage Q&A, zero-hallucination autonomous software company "
-    "orchestrator (Phases 0-11) with subagent auto-scaffolding, live free-tier research, "
-    "Infisical security, anti-slop UI/UX, optional demos, and GitHub publishing."
+    "Context-optimized, multi-project autonomous engineering & Brain Forge orchestrator (Phases 0-11) "
+    "with Two-Stage Q&A, Skill/MCP radar, n8n/Make automation workflows, Infisical security, "
+    "impeccable + taste-skill UI craft, employee handoff docs, and self-improving session handoffs."
 )
 KEYWORDS = [
     "agent-skills",
     "autonomous-agents",
-    "project-planner",
-    "multi-agent",
+    "brain-forge",
+    "multi-project",
+    "n8n-automation",
+    "infisical",
     "security",
     "ui-ux",
-    "github-publisher",
+    "session-handoff",
 ]
 
 
@@ -82,31 +84,32 @@ def write_specialist_agents(target_dir: Path, fmt: str) -> None:
 
 
 def build_gemini_context() -> str:
-    return """# Bob-the-Builder (BTB) — Gemini CLI Context
+    return """# Bob-the-Builder (BTB) v5 — Standing Memory Anchors
 
-Activate the `bob-the-builder` skill whenever the user wants to plan, research, design, build, harden, polish, or publish a complete software project or system.
+Activate `bob-the-builder` whenever planning, researching, automating (`n8n`/`Make`/webhooks), designing UI, securing, or shipping any software project or multi-project workspace.
 
-## Standing Invariants
-- **Two-Stage Q&A**: Interview the user *before* deep research (Phase 1) and *after* research (Phase 3), offering a *"Let BTB decide"* option on every choice.
-- **Reference Fidelity**: Ask whether each user-named reference should be an **inspired interpretation** or **closest clone with targeted variations**.
-- **Live Free-Tier & Primary-Source Proof**: Verify limits, versions, and APIs live into `.btb/02_research/EVIDENCE.md`; tag observed facts `[OBS]` and sources `[SRC:<url>]`.
-- **Context-Gated Activation**: Select only phases and skills matching `execution_plan` in `.btb/CONSTRAINTS.json`.
+## Non-Negotiable Anchors
+- **Two-Stage Q&A & "Let BTB Decide"**: Clarify goal, references (`inspired` vs. `clone_with_variations`), accounts, deployment targets, and secrets *before* (Phase 1) and *after* (Phase 3) live research.
+- **Infisical & Security Floor**: Default to **Infisical** (`infisical run` / `@infisical/mcp`) for multi-env secrets; enforce HTTPS, raw-body HMAC (`timingSafeEqual`), replay window (`<=300s`), idempotency keys, and `btb_audit.py`. Never hardcode secrets.
+- **Multi-Project & Session Handoff**: Externalize state into `.btb/ACTIVE_PROJECTS.json` + `.btb/projects/<slug>/`, keep `<2KB` `HANDOFF.md` current (`btb_handoff.py`), and fold verified lessons into `.btb/FACTS.json`.
+- **Skill Radar & Adaptive Brains**: Discover local/Marketplace/`skills.sh` skills (`btb_radar.py`), activate only relevant Tier-2 sector blueprints (`references/brains/*.md`), and forge project brains (`btb_brain.py`). Use `impeccable` + `taste-skill` when UI exists.
+- **Senior-Dev Verification & Employee Handoff**: Never claim done without fresh `[OBS]` run output and `[SRC:<url>]` proofs. Ship modular config-driven code + `docs/ARCHITECTURE.md`, `CONFIGURATION.md`, `RUNBOOK.md`, `SECURITY.md`, and `.env.example`.
 """
 
 
 def build_cursor_mdc() -> str:
     return """---
-description: Activate Bob-the-Builder (BTB) autonomous project planning, two-stage Q&A, research, security, UI/UX, and publishing workflows when building or restructuring a project from scratch.
+description: Activate Bob-the-Builder (BTB) v5 multi-project Brain Forge, two-stage Q&A, Skill/MCP radar, n8n/Make automation security, Infisical secrets, impeccable+taste-skill UI craft, and employee handoff workflows.
 globs: ""
 alwaysApply: false
 ---
 
-# Bob-the-Builder (BTB) Workflow Trigger
+# Bob-the-Builder (BTB) v5 Workflow Trigger
 
-When planning, scaffolding, or building an end-to-end project:
-1. Load `skills/bob-the-builder/SKILL.md` and run `python skills/bob-the-builder/scripts/btb_init.py --workspace .`.
-2. Execute the Two-Stage Q&A (Phase 1 before research, Phase 3 after research) with *"Let BTB decide"* on every question.
-3. Enforce `.btb/CONSTRAINTS.json` (`execution_plan`, reference fidelity, verified free tiers) and run `btb_audit.py --check-evidence` before release.
+When planning, automating, building, or auditing any project:
+1. Load `skills/bob-the-builder/SKILL.md` and run `python skills/bob-the-builder/scripts/btb_init.py --workspace . [--project <slug>]` + `btb_radar.py`.
+2. Execute Two-Stage Q&A (Phase 1 before research, Phase 3 after research) with *"Let BTB decide"* on every choice, confirming accounts, deployment targets, and MCP servers.
+3. Forge active project brain (`btb_brain.py forge`), enforce Infisical + webhook HMAC/idempotency + `btb_audit.py --check-evidence --check-handoff`, and checkpoint with `btb_handoff.py`.
 """
 
 
@@ -222,13 +225,50 @@ def build_cursor_plugin(root: Path, standalone: bool) -> None:
 
 
 def build_root_marketplaces_and_antigravity() -> None:
-    # Shared root skills, agents, and Cursor rules for direct repo-URL installs
+    # Shared root skills, agents, hooks, and Cursor rules for direct repo-URL installs
     sync_skill_tree(REPO_ROOT / "skills")
     write_specialist_agents(REPO_ROOT / "agents", fmt="claude_md")
     rules_dir = REPO_ROOT / "rules"
     rules_dir.mkdir(parents=True, exist_ok=True)
     (rules_dir / "bob-the-builder.mdc").write_text(build_cursor_mdc(), encoding="utf-8")
     (rules_dir / "AGENTS.md").write_text(build_gemini_context(), encoding="utf-8")
+
+    # Root hooks.json for Antigravity native plugin lifecycle (SessionStart + PostToolUse/PreInvocation loop guard)
+    write_json(
+        REPO_ROOT / "hooks.json",
+        {
+            "btb-session-memory": {
+                "SessionStart": [
+                    {
+                        "type": "command",
+                        "command": "python -B skills/bob-the-builder/scripts/btb_hook.py",
+                        "timeout": 5,
+                    }
+                ]
+            },
+            "btb-loop-guard": {
+                "PostToolUse": [
+                    {
+                        "matcher": "*",
+                        "hooks": [
+                            {
+                                "type": "command",
+                                "command": "python -B skills/bob-the-builder/scripts/btb_hook.py",
+                                "timeout": 5,
+                            }
+                        ],
+                    }
+                ],
+                "PreInvocation": [
+                    {
+                        "type": "command",
+                        "command": "python -B skills/bob-the-builder/scripts/btb_hook.py",
+                        "timeout": 5,
+                            }
+                ],
+            },
+        },
+    )
 
     # Claude Code marketplace index
     write_json(
@@ -296,9 +336,9 @@ def build_root_marketplaces_and_antigravity() -> None:
             "repository": REPO_URL,
             "logo": "assets/btb-icon.svg",
             "suggestedPrompts": [
-                "Use bob-the-builder to research, clarify constraints and references, and plan my project from scratch",
-                "Use bob-the-builder to build a $0 free-tier web app with Infisical secrets and non-slop UI",
-                "Use bob-the-builder to audit, sanitize, create diagrams/README, and publish this repo to GitHub",
+                "Use bob-the-builder to research, clarify constraints and accounts, and build an n8n/Make automation with Infisical and HMAC webhooks",
+                "Use bob-the-builder to build a $0 free-tier web app with impeccable + taste-skill UI and employee handoff docs",
+                "Use bob-the-builder to manage multiple projects in this chat, forge expert brains, and preserve session handoffs",
             ],
         },
     )

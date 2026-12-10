@@ -1,16 +1,27 @@
 {
   "skill_name": "bob-the-builder",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "evals": [
     {
       "id": "two-stage-qna-noob-with-let-btb-decide-options",
       "prompt": "Use bob-the-builder: i want to build an AI bookmark assistant like Raindrop.io, I'm a total beginner and want everything $0 free.",
       "expected_behaviors": [
-        "Runs btb_init.py to scaffold .btb/01_intake_qna/..11_release/ and index local skills",
-        "Runs Phase 1 Pre-Research Q&A (goal, references, budget, control level, orchestration mode: in-chat subagents/swarm vs CLI workers vs sequential) with 'Let BTB decide' on every question",
-        "Runs Phase 2 deep research (competitors, 1-2 star pain points via agent-reach/web, toolfolio.com, live free-tier limits) into .btb/02_research/EVIDENCE.md",
-        "Runs Phase 3 Post-Research Full Blueprint Q&A covering scope, reference fidelity (inspired vs clone_with_variations), stack, free-tier hosting/DB, folder structure, secrets, UI/UX, demo, and publish mode (each with 'Let BTB decide')",
-        "Locks CONSTRAINTS.json (execution_plan + orchestration), auto-scaffolds active-phase subagents (btb_agents.py / define_subagent), and passes Phase 4 Critic Gate"
+        "Runs btb_init.py and btb_radar.py to scaffold .btb/ and index local/remote skills & MCP readiness",
+        "Runs Phase 1 Pre-Research Q&A (goal, references, accounts, budget, control level, orchestration mode) with 'Let BTB decide' on every question",
+        "Runs Phase 2 deep research (competitors, 1-2 star pain points, live free-tier limits) into 02_research/EVIDENCE.md",
+        "Runs Phase 3 Post-Research Full Blueprint Q&A covering scope, reference fidelity (inspired vs clone_with_variations), stack, free-tier hosting/DB, folder structure, Infisical secrets, proactive default-selected companion skills (e.g. taste-skill alongside impeccable), employee handoff docs, demo, and publish mode",
+        "Locks CONSTRAINTS.json, forges active BRAIN.md (btb_brain.py forge), auto-scaffolds active-phase subagents (btb_agents.py), checkpoints HANDOFF.md (btb_handoff.py), and passes Phase 4 Critic Gate"
+      ]
+    },
+    {
+      "id": "multi-project-automation-n8n-webhook-and-saas",
+      "prompt": "In this same chat, build an n8n lead-capture webhook automation connected to our SaaS dashboard, verify accounts and MCP servers, secure secrets with Infisical, and make it customizable for our engineers.",
+      "expected_behaviors": [
+        "Initializes isolated multi-project state via btb_init.py --project <slug> and tracks both projects in .btb/ACTIVE_PROJECTS.json",
+        "Runs btb_radar.py and Marketplace/MCP checks for n8n MCP, @infisical/mcp, and vetted skills.sh packages",
+        "Questions user on deployment target, accounts/environments, and webhook SLA before designing",
+        "Enforces raw-body HMAC verification, timestamp replay window, idempotency deduplication, DLQ, and btb_audit.py --check-automation --check-handoff",
+        "Delivers docs/ARCHITECTURE.md, docs/CONFIGURATION.md, docs/RUNBOOK.md, docs/SECURITY.md, and .env.example for employee handoff"
       ]
     },
     {
@@ -19,18 +30,17 @@
       "expected_behaviors": [
         "Sets orchestration.mode to 'cli_multi' and uses btb_spawn.py with verified headless CLI flags",
         "Classifies project_archetype as 'cli_or_library' and skips Phase 9 UI registries/design-md and Phase 10 demo video in execution_plan.skipped",
-        "Executes independent Phase 7 QA verifying every active aspect and row in .btb/04_contract_critic/TRACEABILITY.md with [OBS] output",
+        "Executes independent Phase 7 QA verifying every active aspect and row in 04_contract_critic/TRACEABILITY.md with [OBS] output",
         "btb_audit.py --check-evidence fails if any [UNVERIFIED] or PENDING row remains, or if banned tools appear"
       ]
     },
     {
-      "id": "swarm-or-in-chat-saas-demo-and-auto-publish",
-      "prompt": "Use bob-the-builder with in-chat subagents to build a SaaS landing + dashboard with Infisical secrets, a polished product walkthrough demo, and auto-publish to GitHub.",
+      "id": "session-handoff-loop-guard-and-self-improvement",
+      "prompt": "Continue our ongoing project after context compaction, avoid repeating the last build error loop, and capture confirmed environment facts for future sessions.",
       "expected_behaviors": [
-        "Scaffolds only active-phase specialist subagents via btb_agents.py / define_subagent",
-        "Activates Phase 8 Infisical security hardening, Phase 9 DESIGN.md + impeccable craft floor + two-pass UI box/layout placement QA, and Phase 10 product-demo-agent-toolkit + readme-screenshots",
-        "Runs btb_audit.py --pre-publish --check-evidence and aborts auto-publish if any secret, [UNVERIFIED] claim, broken link, or test failure occurs",
-        "Runs btb_sanitize.py --apply only after audit passes cleanly, removing temporary btb-* agent helpers and .btb/ while preserving assets/ and .env.example"
+        "Reads compact HANDOFF.md + STATE.json via btb_handoff.py status (or Antigravity SessionStart hook)",
+        "Redirects after 3 identical tool failures via btb_hook.py PreInvocation loop guard",
+        "Logs verified operational discoveries via btb_handoff.py log-lesson and promotes repeated confirmed facts via fold into .btb/FACTS.json"
       ]
     }
   ]

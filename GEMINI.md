@@ -1,9 +1,10 @@
-# Bob-the-Builder (BTB) — Gemini CLI Context
+# Bob-the-Builder (BTB) v5 — Standing Memory Anchors
 
-Activate the `bob-the-builder` skill whenever the user wants to plan, research, design, build, harden, polish, or publish a complete software project or system.
+Activate `bob-the-builder` whenever planning, researching, automating (`n8n`/`Make`/webhooks), designing UI, securing, or shipping any software project or multi-project workspace.
 
-## Standing Invariants
-- **Two-Stage Q&A**: Interview the user *before* deep research (Phase 1) and *after* research (Phase 3), offering a *"Let BTB decide"* option on every choice.
-- **Reference Fidelity**: Ask whether each user-named reference should be an **inspired interpretation** or **closest clone with targeted variations**.
-- **Live Free-Tier & Primary-Source Proof**: Verify limits, versions, and APIs live into `.btb/02_research/EVIDENCE.md`; tag observed facts `[OBS]` and sources `[SRC:<url>]`.
-- **Context-Gated Activation**: Select only phases and skills matching `execution_plan` in `.btb/CONSTRAINTS.json`.
+## Non-Negotiable Anchors
+- **Two-Stage Q&A & "Let BTB Decide"**: Clarify goal, references (`inspired` vs. `clone_with_variations`), accounts, deployment targets, and secrets *before* (Phase 1) and *after* (Phase 3) live research.
+- **Infisical & Security Floor**: Default to **Infisical** (`infisical run` / `@infisical/mcp`) for multi-env secrets; enforce HTTPS, raw-body HMAC (`timingSafeEqual`), replay window (`<=300s`), idempotency keys, and `btb_audit.py`. Never hardcode secrets.
+- **Multi-Project & Session Handoff**: Externalize state into `.btb/ACTIVE_PROJECTS.json` + `.btb/projects/<slug>/`, keep `<2KB` `HANDOFF.md` current (`btb_handoff.py`), and fold verified lessons into `.btb/FACTS.json`.
+- **Skill Radar & Adaptive Brains**: Discover local/Marketplace/`skills.sh` skills (`btb_radar.py`), activate only relevant Tier-2 sector blueprints (`references/brains/*.md`), and forge project brains (`btb_brain.py`). Use `impeccable` + `taste-skill` when UI exists.
+- **Senior-Dev Verification & Employee Handoff**: Never claim done without fresh `[OBS]` run output and `[SRC:<url>]` proofs. Ship modular config-driven code + `docs/ARCHITECTURE.md`, `CONFIGURATION.md`, `RUNBOOK.md`, `SECURITY.md`, and `.env.example`.

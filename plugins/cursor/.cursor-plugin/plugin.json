@@ -1,7 +1,7 @@
 {
   "name": "bob-the-builder",
-  "version": "4.0.0",
-  "description": "Context-driven, two-stage Q&A, zero-hallucination autonomous software company orchestrator (Phases 0-11) with subagent auto-scaffolding, live free-tier research, Infisical security, anti-slop UI/UX, optional demos, and GitHub publishing.",
+  "version": "5.0.0",
+  "description": "Context-optimized, multi-project autonomous engineering & Brain Forge orchestrator (Phases 0-11) with Two-Stage Q&A, Skill/MCP radar, n8n/Make automation workflows, Infisical security, impeccable + taste-skill UI craft, employee handoff docs, and self-improving session handoffs.",
   "author": {
     "name": "Ryuki0x1"
   },

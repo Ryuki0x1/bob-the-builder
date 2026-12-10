@@ -1,0 +1,32 @@
+{
+  "btb-session-memory": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python -B skills/bob-the-builder/scripts/btb_hook.py",
+        "timeout": 5
+      }
+    ]
+  },
+  "btb-loop-guard": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B skills/bob-the-builder/scripts/btb_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python -B skills/bob-the-builder/scripts/btb_hook.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

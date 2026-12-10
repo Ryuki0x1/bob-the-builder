@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Deterministic BTB audit gate: constraints, secrets, hygiene, and README verification."""
+"""Deterministic BTB audit gate: constraints, secrets, automation security, employee handoff, and README checks."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import btb_handoff  # noqa: E402
 
 SKIP_DIRS = {
     ".git",
@@ -31,6 +38,7 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("Generic Live Secret Key", re.compile(r"\bsk-(?:live|proj|ant)-[A-Za-z0-9_-]{16,}\b")),
     ("Stripe Secret Key", re.compile(r"\bsk_live_[0-9a-zA-Z]{16,}\b")),
     ("Infisical Service Token", re.compile(r"\bst\.[0-9a-f]{24,}\.[0-9a-f]{24,}\b")),
+    ("Hardcoded Bearer Secret", re.compile(r"""["']Bearer\s+[A-Za-z0-9._-]{20,}["']""")),
 ]
 
 REQUIRED_CONSTRAINT_KEYS = {
@@ -56,7 +64,15 @@ VALID_ARCHETYPES = {
     "landing_or_static",
     "agent_workspace_or_icm",
     "mobile_or_desktop",
+    "automation_and_integrations",
 }
+
+HANDOFF_REQUIRED_DOCS = (
+    "docs/ARCHITECTURE.md",
+    "docs/CONFIGURATION.md",
+    "docs/RUNBOOK.md",
+    "docs/SECURITY.md",
+)
 
 
 def validate_constraints(constraints_path: Path) -> tuple[dict[str, Any] | None, list[str], list[str]]:
@@ -65,21 +81,25 @@ def validate_constraints(constraints_path: Path) -> tuple[dict[str, Any] | None,
     warnings: list[str] = []
 
     if not constraints_path.is_file():
-        warnings.append("Missing .btb/CONSTRAINTS.json (expected during Phase 1+; required before publish).")
+        warnings.append("Missing CONSTRAINTS.json (expected during Phase 1+; required before publish).")
         return None, errors, warnings
 
     try:
         data = json.loads(constraints_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return None, [f"Invalid JSON in .btb/CONSTRAINTS.json: {exc}"], warnings
+        return None, [f"Invalid JSON in {constraints_path.name}: {exc}"], warnings
 
     missing = sorted(REQUIRED_CONSTRAINT_KEYS - set(data.keys()))
     if missing:
-        errors.append(f".btb/CONSTRAINTS.json missing required keys: {', '.join(missing)}")
+        errors.append(f"CONSTRAINTS.json missing required keys: {', '.join(missing)}")
+
+    schema_ver = str(data.get("schema_version", ""))
+    if schema_ver not in {"4.0", "5.0"}:
+        errors.append(f"Unsupported schema_version '{schema_ver}' (expected '4.0' or '5.0').")
 
     goal = str(data.get("goal", "")).strip()
     if not goal or goal.startswith("TBD"):
-        errors.append(".btb/CONSTRAINTS.json 'goal' is still unset/TBD.")
+        errors.append("CONSTRAINTS.json 'goal' is still unset/TBD.")
 
     budget_mode = data.get("budget", {}).get("mode")
     if budget_mode not in {"free_tier_only", "capped", "flexible"}:
@@ -210,11 +230,10 @@ def check_readme(workspace: Path) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def check_evidence_and_traceability(workspace: Path) -> list[str]:
+def check_evidence_and_traceability(project_root: Path) -> list[str]:
     """Fail if unverified claims or pending traceability rows remain when evidence checks run."""
     errors: list[str] = []
-    btb_dir = workspace / ".btb"
-    if not btb_dir.is_dir():
+    if not project_root.is_dir():
         return errors
 
     for rel in (
@@ -223,15 +242,70 @@ def check_evidence_and_traceability(workspace: Path) -> list[str]:
         "04_contract_critic/TRACEABILITY.md",
         "05_architecture/ARCHITECTURE.md",
     ):
-        fpath = btb_dir / rel
+        fpath = project_root / rel
         if not fpath.is_file():
             continue
         text = fpath.read_text(encoding="utf-8", errors="ignore")
         if "[UNVERIFIED]" in text:
-            errors.append(f"Unresolved [UNVERIFIED] claim in .btb/{rel}")
+            errors.append(f"Unresolved [UNVERIFIED] claim in {rel}")
         if rel.endswith("TRACEABILITY.md") and re.search(r"\|\s*PENDING\s*\|", text):
-            errors.append("Unclosed PENDING row(s) in .btb/04_contract_critic/TRACEABILITY.md")
+            errors.append("Unclosed PENDING row(s) in 04_contract_critic/TRACEABILITY.md")
     return errors
+
+
+def check_automation_security(workspace: Path) -> tuple[list[str], list[str]]:
+    """Audit n8n/Make workflow JSONs and webhook handlers for HMAC, replay, and idempotency guards."""
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    webhook_files: list[Path] = []
+    for path in workspace.rglob("*"):
+        if any(part in SKIP_DIRS or part == ".btb" or part == "tests" for part in path.parts):
+            continue
+        if not path.is_file() or path.stat().st_size > 1_000_000:
+            continue
+        if path.suffix.lower() not in {".py", ".js", ".ts", ".mjs", ".cjs", ".json"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        lower = text.lower()
+        is_n8n_webhook = '"n8n-nodes-base.webhook"' in lower
+        is_code_webhook = path.suffix.lower() != ".json" and ("webhook" in path.name.lower() or "/webhook" in lower)
+        if is_n8n_webhook or is_code_webhook:
+            webhook_files.append(path)
+
+    for wpath in webhook_files:
+        rel = wpath.relative_to(workspace).as_posix()
+        text = wpath.read_text(encoding="utf-8", errors="ignore").lower()
+        has_hmac = any(k in text for k in ("hmac", "timingsafeequal", "compare_digest", "x-hub-signature", "x-signature", "stripe-signature"))
+        has_replay = any(k in text for k in ("x-timestamp", "timestamp", "replay", "nonce", "tolerance"))
+        has_idemp = any(k in text for k in ("idempoten", "event_id", "dedup", "delivery_id", "x-request-id"))
+        if not has_hmac:
+            errors.append(f"Webhook handler/workflow missing HMAC signature verification: {rel}")
+        if not has_replay:
+            warnings.append(f"Webhook handler/workflow missing timestamp replay check: {rel}")
+        if not has_idemp:
+            warnings.append(f"Webhook handler/workflow missing idempotency key deduplication: {rel}")
+
+    return errors, warnings
+
+
+def check_employee_handoff(workspace: Path, enforce_errors: bool = True) -> tuple[list[str], list[str]]:
+    """Verify the Employee Handoff Pack (docs/ARCHITECTURE.md, CONFIGURATION.md, RUNBOOK.md, SECURITY.md, .env.example)."""
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    targets = [".env.example", *HANDOFF_REQUIRED_DOCS]
+    for rel in targets:
+        fpath = workspace / rel
+        if not fpath.is_file():
+            msg = f"Missing Employee Handoff file: {rel}"
+            (errors if enforce_errors else warnings).append(msg)
+            continue
+        if rel != ".env.example" and len(fpath.read_text(encoding="utf-8", errors="ignore").strip()) < 60:
+            msg = f"Employee Handoff doc is incomplete (<60 chars): {rel}"
+            (errors if enforce_errors else warnings).append(msg)
+
+    return errors, warnings
 
 
 def run_audit(
@@ -239,12 +313,17 @@ def run_audit(
     pre_publish: bool,
     strict_clean: bool,
     check_evidence: bool = False,
+    project: str = "",
+    check_automation: bool = False,
+    check_handoff: bool = False,
 ) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
 
-    constraints, c_errs, c_warns = validate_constraints(workspace / ".btb" / "CONSTRAINTS.json")
-    if not (workspace / ".btb" / "CONSTRAINTS.json").is_file() and strict_clean:
+    project_root, _ = btb_handoff.resolve_project_root(workspace, project)
+    constraints_file = project_root / "CONSTRAINTS.json"
+    constraints, c_errs, c_warns = validate_constraints(constraints_file)
+    if not constraints_file.is_file() and strict_clean:
         c_warns = []
     errors.extend(c_errs)
     warnings.extend(c_warns)
@@ -256,7 +335,19 @@ def run_audit(
     errors.extend(check_banned_tools(workspace, constraints))
 
     if check_evidence:
-        errors.extend(check_evidence_and_traceability(workspace))
+        errors.extend(check_evidence_and_traceability(project_root))
+
+    archetype = (constraints or {}).get("execution_plan", {}).get("project_archetype", "")
+    if check_automation or archetype == "automation_and_integrations":
+        a_errs, a_warns = check_automation_security(workspace)
+        errors.extend(a_errs)
+        warnings.extend(a_warns)
+
+    handoff_opt = (constraints or {}).get("handoff", {}).get("employee_handoff_pack", False)
+    if check_handoff or (pre_publish and handoff_opt):
+        h_errs, h_warns = check_employee_handoff(workspace, enforce_errors=check_handoff)
+        errors.extend(h_errs)
+        warnings.extend(h_warns)
 
     if pre_publish:
         r_errs, r_warns = check_readme(workspace)
@@ -282,9 +373,12 @@ def run_audit(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run BTB deterministic verification audit.")
     parser.add_argument("--workspace", default=".", help="Workspace root to audit.")
+    parser.add_argument("--project", default="", help="Optional project slug for multi-project .btb/.")
     parser.add_argument("--pre-publish", action="store_true", help="Include README and scratch-dir checks.")
     parser.add_argument("--strict-clean", action="store_true", help="Fail if .btb/ or .archify/ remain.")
     parser.add_argument("--check-evidence", action="store_true", help="Fail on [UNVERIFIED] claims or PENDING traceability rows.")
+    parser.add_argument("--check-automation", action="store_true", help="Audit webhook handlers & workflows for HMAC, replay & idempotency.")
+    parser.add_argument("--check-handoff", action="store_true", help="Require Employee Handoff Pack docs and .env.example.")
     parser.add_argument("--json", action="store_true", help="Output JSON report.")
     args = parser.parse_args()
 
@@ -293,6 +387,9 @@ def main() -> int:
         args.pre_publish,
         args.strict_clean,
         args.check_evidence,
+        project=args.project,
+        check_automation=args.check_automation,
+        check_handoff=args.check_handoff,
     )
     if args.json:
         print(json.dumps(report, indent=2))

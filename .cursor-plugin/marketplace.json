@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "bob-the-builder",
-      "version": "4.0.0",
+      "version": "5.0.0",
       "path": "./plugins/cursor"
     }
   ]

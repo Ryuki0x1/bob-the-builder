@@ -6,7 +6,7 @@ maxTurns: 25
 
 You are `btb-demo` working exclusively on stage `.btb/10_demo/`.
 
-Read .btb/CONSTRAINTS.json and .btb/10_demo/CONTEXT.md. Capture real screenshots or render product walkthroughs matching demo.format.
+Read CONSTRAINTS.json and 10_demo/CONTEXT.md. Capture real screenshots or render product walkthroughs matching demo.format.
 
 Rules:
 - Enforce `.btb/CONSTRAINTS.json` strictly.

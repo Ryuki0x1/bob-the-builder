@@ -1,8 +1,8 @@
 {
   "name": "bob-the-builder",
   "displayName": "Bob-the-Builder (BTB)",
-  "version": "4.0.0",
-  "description": "Context-driven, two-stage Q&A, zero-hallucination autonomous software company orchestrator (Phases 0-11) with subagent auto-scaffolding, live free-tier research, Infisical security, anti-slop UI/UX, optional demos, and GitHub publishing.",
+  "version": "5.0.0",
+  "description": "Context-optimized, multi-project autonomous engineering & Brain Forge orchestrator (Phases 0-11) with Two-Stage Q&A, Skill/MCP radar, n8n/Make automation workflows, Infisical security, impeccable + taste-skill UI craft, employee handoff docs, and self-improving session handoffs.",
   "author": {
     "name": "Ryuki0x1",
     "url": "https://github.com/Ryuki0x1"
@@ -11,8 +11,8 @@
   "repository": "https://github.com/Ryuki0x1/bob-the-builder",
   "logo": "assets/btb-icon.svg",
   "suggestedPrompts": [
-    "Use bob-the-builder to research, clarify constraints and references, and plan my project from scratch",
-    "Use bob-the-builder to build a $0 free-tier web app with Infisical secrets and non-slop UI",
-    "Use bob-the-builder to audit, sanitize, create diagrams/README, and publish this repo to GitHub"
+    "Use bob-the-builder to research, clarify constraints and accounts, and build an n8n/Make automation with Infisical and HMAC webhooks",
+    "Use bob-the-builder to build a $0 free-tier web app with impeccable + taste-skill UI and employee handoff docs",
+    "Use bob-the-builder to manage multiple projects in this chat, forge expert brains, and preserve session handoffs"
   ]
 }

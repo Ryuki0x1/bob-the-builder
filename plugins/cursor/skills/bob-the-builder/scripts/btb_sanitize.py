@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Context-aware repository sanitizer with dry-run preview and stack-tailored .gitignore."""
+"""Context-aware repository sanitizer with dry-run preview, memory preservation option, and stack .gitignore."""
 
 from __future__ import annotations
 
@@ -56,23 +56,31 @@ def detect_stacks(workspace: Path) -> list[str]:
     return stacks
 
 
-def find_cleanup_targets(workspace: Path) -> tuple[list[Path], list[Path]]:
-    """Find scratch directories and files while preserving project assets and source."""
+def find_cleanup_targets(workspace: Path, keep_memory: bool = False) -> tuple[list[Path], list[Path]]:
+    """Find scratch directories and files while preserving docs/, assets/, and optional BTB memory."""
     dirs_to_remove: list[Path] = []
     files_to_remove: list[Path] = []
 
     for root_name in SCRATCH_DIRS:
+        if keep_memory and root_name == ".btb":
+            continue
         candidate = workspace / root_name
         if candidate.is_dir():
             dirs_to_remove.append(candidate)
+
+    if keep_memory and (workspace / ".btb").is_dir():
+        hook_state = workspace / ".btb" / ".hook_state.json"
+        if hook_state.is_file():
+            files_to_remove.append(hook_state)
 
     for path in workspace.rglob("*"):
         if ".git" in path.parts or "node_modules" in path.parts or ".venv" in path.parts:
             continue
         if any(parent in dirs_to_remove for parent in path.parents):
             continue
-        if path.is_dir() and path.name in SCRATCH_DIRS and path not in dirs_to_remove:
-            dirs_to_remove.append(path)
+        if path.is_dir() and path.name in SCRATCH_DIRS and not (keep_memory and path.name == ".btb"):
+            if path not in dirs_to_remove:
+                dirs_to_remove.append(path)
         elif path.is_file():
             if path.name in SCRATCH_FILE_NAMES or path.suffix.lower() in SCRATCH_SUFFIXES:
                 files_to_remove.append(path)
@@ -105,9 +113,9 @@ def compute_gitignore_additions(workspace: Path, stacks: list[str]) -> list[str]
     return additions
 
 
-def sanitize_workspace(workspace: Path, apply: bool) -> dict[str, Any]:
+def sanitize_workspace(workspace: Path, apply: bool, keep_memory: bool = False) -> dict[str, Any]:
     stacks = detect_stacks(workspace)
-    dirs_to_remove, files_to_remove = find_cleanup_targets(workspace)
+    dirs_to_remove, files_to_remove = find_cleanup_targets(workspace, keep_memory=keep_memory)
     gitignore_additions = compute_gitignore_additions(workspace, stacks)
 
     if apply:
@@ -128,6 +136,7 @@ def sanitize_workspace(workspace: Path, apply: bool) -> dict[str, Any]:
     return {
         "workspace": str(workspace),
         "mode": "apply" if apply else "dry_run",
+        "keep_memory": keep_memory,
         "detected_stacks": stacks,
         "remove_dirs": [p.relative_to(workspace).as_posix() for p in dirs_to_remove],
         "remove_files": [p.relative_to(workspace).as_posix() for p in files_to_remove],
@@ -141,10 +150,11 @@ def main() -> int:
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument("--dry-run", action="store_true", help="Preview changes only (default).")
     mode_group.add_argument("--apply", action="store_true", help="Delete scratch targets and update .gitignore.")
+    parser.add_argument("--keep-memory", action="store_true", help="Preserve .btb/ state & facts while cleaning logs/temp workers.")
     parser.add_argument("--json", action="store_true", help="Output JSON manifest.")
     args = parser.parse_args()
 
-    result = sanitize_workspace(Path(args.workspace).resolve(), apply=bool(args.apply))
+    result = sanitize_workspace(Path(args.workspace).resolve(), apply=bool(args.apply), keep_memory=bool(args.keep_memory))
     if args.json:
         print(json.dumps(result, indent=2))
     else:

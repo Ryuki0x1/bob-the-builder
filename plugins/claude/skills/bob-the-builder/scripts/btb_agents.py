@@ -5,71 +5,81 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import btb_handoff  # noqa: E402
 
 ROLE_CATALOG: dict[int, tuple[str, str, str, str]] = {
     2: (
         "btb-researcher",
-        "Deep market, competitor, 1-2 star review, and live free-tier researcher.",
+        "Deep market, competitor, 1-2 star review, Skill/MCP radar, and live free-tier researcher.",
         "02_research",
-        "Read .btb/CONSTRAINTS.json and .btb/02_research/CONTEXT.md. Gather primary-source facts, community reviews, and verified free-tier limits into .btb/02_research/EVIDENCE.md.",
+        "Read CONSTRAINTS.json and 02_research/CONTEXT.md. Run Skill/MCP radar, gather primary-source facts, community reviews, and verified free-tier limits into 02_research/EVIDENCE.md.",
     ),
     4: (
         "btb-critic",
-        "Cold blueprint critic verifying requirements, constraints, and evidence before coding.",
+        "Cold blueprint critic verifying requirements, constraints, brain alignment, and evidence before coding.",
         "04_contract_critic",
-        "Read .btb/CONSTRAINTS.json and .btb/04_contract_critic/TRACEABILITY.md. Reject ambiguity, [UNVERIFIED] claims, or constraint violations before Phase 5.",
+        "Read CONSTRAINTS.json and 04_contract_critic/TRACEABILITY.md. Reject ambiguity, [UNVERIFIED] claims, or constraint violations before Phase 5.",
     ),
     5: (
         "btb-architect",
-        "Systems architect for module layout, ADRs, time-boxed spikes, and primary-source upskilling.",
+        "Systems architect for module layout, config boundaries, ADRs, time-boxed spikes, and primary-source upskilling.",
         "05_architecture",
-        "Read .btb/CONSTRAINTS.json and .btb/05_architecture/CONTEXT.md. Design modular architecture, log ADRs in DECISIONS.md, and distill unfamiliar SDK docs into SKILL_NOTES.md.",
+        "Read CONSTRAINTS.json and 05_architecture/CONTEXT.md. Design modular employee-customizable architecture, log ADRs in DECISIONS.md, and distill unfamiliar SDK docs into SKILL_NOTES.md.",
     ),
     6: (
         "btb-builder",
-        "Core software engineer implementing modular code and unit tests against locked specs.",
+        "Core software & automation engineer implementing modular code, workflows, and unit tests against locked specs.",
         "06_engineering",
-        "Read .btb/CONSTRAINTS.json and .btb/05_architecture/ARCHITECTURE.md. Implement clean modular slices with tests and linters until green.",
+        "Read CONSTRAINTS.json, BRAIN.md (if forged), and 05_architecture/ARCHITECTURE.md. Implement clean modular slices with tests and linters until green.",
     ),
     7: (
         "btb-qa",
         "Independent QA verifier running per-aspect tests and UI layout/box placement audits.",
         "07_qa",
-        "Read .btb/CONSTRAINTS.json, .btb/04_contract_critic/TRACEABILITY.md, and references/qa-verification.md. Run aspect-by-aspect QA tests cold after final edits (functional, data, API, security, UI box/layout placement, build) and record [OBS] proofs.",
+        "Read CONSTRAINTS.json, 04_contract_critic/TRACEABILITY.md, and references/qa-verification.md. Run aspect-by-aspect QA tests cold after final edits and record [OBS] proofs.",
     ),
     8: (
         "btb-security",
-        "Security engineer configuring Infisical/secrets hygiene, OWASP checks, and btb_audit.py.",
+        "Security engineer configuring Infisical/secrets, webhook HMAC/replay/idempotency, OWASP checks, and btb_audit.py.",
         "08_security",
-        "Read .btb/CONSTRAINTS.json and .btb/08_security/CONTEXT.md. Enforce zero hardcoded secrets, Infisical/platform secret wiring, auth/input validation, and btb_audit.py pass.",
+        "Read CONSTRAINTS.json and 08_security/CONTEXT.md. Enforce zero hardcoded secrets, Infisical/platform secret wiring, webhook HMAC/idempotency, auth/input checks, and btb_audit.py pass.",
     ),
     9: (
         "btb-designer",
-        "Design director building DESIGN.md, impeccable craft floor, non-slop UI registries, and visual checks.",
+        "Design director building DESIGN.md, impeccable + taste-skill craft floor, non-slop UI registries, and visual checks.",
         "09_design",
-        "Read .btb/CONSTRAINTS.json and .btb/09_design/CONTEXT.md. Establish DESIGN.md, apply impeccable craft floor & non-slop registries, and pass two-pass layout/box placement QA.",
+        "Read CONSTRAINTS.json and 09_design/CONTEXT.md. Establish DESIGN.md, apply impeccable & taste-skill craft floor, and pass two-pass layout/box placement QA.",
     ),
     10: (
         "btb-demo",
         "Demo producer capturing real UI screenshots and scripted walkthrough demos.",
         "10_demo",
-        "Read .btb/CONSTRAINTS.json and .btb/10_demo/CONTEXT.md. Capture real screenshots or render product walkthroughs matching demo.format.",
+        "Read CONSTRAINTS.json and 10_demo/CONTEXT.md. Capture real screenshots or render product walkthroughs matching demo.format.",
     ),
     11: (
         "btb-publisher",
-        "Release manager creating repo-aware README, SVG banners, sanitization, and GitHub publish.",
+        "Release manager creating Employee Handoff Pack (docs/), README, SVG banners, sanitization, and GitHub publish.",
         "11_release",
-        "Read .btb/CONSTRAINTS.json and .btb/11_release/CONTEXT.md. Scan repo personality, generate banners/Mermaid/README, run btb_audit.py --pre-publish --check-evidence, and follow publish_mode.",
+        "Read CONSTRAINTS.json and 11_release/CONTEXT.md. Generate docs/ARCHITECTURE.md, CONFIGURATION.md, RUNBOOK.md, SECURITY.md, banners/Mermaid/README, run btb_audit.py --pre-publish --check-evidence, and follow publish_mode.",
     ),
 }
 
 
-def load_active_phases(workspace: Path, explicit_phases: str) -> list[int]:
+def load_active_phases(workspace: Path, explicit_phases: str, project: str = "") -> list[int]:
     if explicit_phases.strip():
         return sorted({int(p.strip()) for p in explicit_phases.split(",") if p.strip()})
-    constraints_file = workspace / ".btb" / "CONSTRAINTS.json"
+    project_root, _ = btb_handoff.resolve_project_root(workspace, project)
+    constraints_file = project_root / "CONSTRAINTS.json"
+    if not constraints_file.is_file():
+        constraints_file = workspace / ".btb" / "CONSTRAINTS.json"
     if constraints_file.is_file():
         try:
             data = json.loads(constraints_file.read_text(encoding="utf-8"))
@@ -99,19 +109,21 @@ def render_codex_toml(name: str, desc: str, body: str) -> str:
     )
 
 
-def scaffold_agents(workspace: Path, harness: str, phases: list[int]) -> list[str]:
+def scaffold_agents(workspace: Path, harness: str, phases: list[int], project: str = "") -> list[str]:
     targets = ["antigravity", "codex", "claude"] if harness == "all" else [harness]
     written: list[str] = []
+    project_root, slug = btb_handoff.resolve_project_root(workspace, project)
+    rel_btb = project_root.relative_to(workspace).as_posix() if project_root.is_dir() else ".btb"
 
     for phase in phases:
         if phase not in ROLE_CATALOG:
             continue
         name, desc, stage, prompt = ROLE_CATALOG[phase]
         body = (
-            f"You are `{name}` working exclusively on stage `.btb/{stage}/`.\n\n"
+            f"You are `{name}` working on project `{slug}` (`{rel_btb}/{stage}/`).\n\n"
             f"{prompt}\n\n"
             "Rules:\n"
-            "- Enforce `.btb/CONSTRAINTS.json` strictly.\n"
+            f"- Enforce `{rel_btb}/CONSTRAINTS.json` (and `{rel_btb}/BRAIN.md` if present) strictly.\n"
             "- Tag verified tool/file outputs `[OBS]` and external URLs `[SRC:<url>]`; never fabricate unverified facts.\n"
         )
 
@@ -152,6 +164,7 @@ def cleanup_btb_agents(workspace: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Auto-scaffold or clean BTB specialist subagent files.")
     parser.add_argument("--workspace", default=".", help="Workspace root.")
+    parser.add_argument("--project", default="", help="Optional project slug for multi-project .btb/.")
     parser.add_argument(
         "--harness",
         choices=["antigravity", "codex", "claude", "all"],
@@ -168,14 +181,11 @@ def main() -> int:
         removed = cleanup_btb_agents(workspace)
         payload: dict[str, Any] = {"mode": "cleanup", "removed": removed}
     else:
-        phases = load_active_phases(workspace, args.phases)
-        created = scaffold_agents(workspace, args.harness, phases)
+        phases = load_active_phases(workspace, args.phases, project=args.project)
+        created = scaffold_agents(workspace, args.harness, phases, project=args.project)
         payload = {"mode": "scaffold", "harness": args.harness, "phases": phases, "created": created}
 
-    if args.json:
-        print(json.dumps(payload, indent=2))
-    else:
-        print(json.dumps(payload, indent=2))
+    print(json.dumps(payload, indent=2))
     return 0
 
 

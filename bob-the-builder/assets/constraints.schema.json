@@ -18,8 +18,9 @@
     "publish"
   ],
   "properties": {
-    "schema_version": { "type": "string", "const": "4.0" },
+    "schema_version": { "type": "string", "enum": ["4.0", "5.0"] },
     "project_name": { "type": "string", "minLength": 1 },
+    "project_slug": { "type": "string", "minLength": 1 },
     "goal": { "type": "string", "minLength": 1 },
     "user_experience_level": {
       "type": "string",
@@ -57,12 +58,17 @@
             "ai_agent_app",
             "landing_or_static",
             "agent_workspace_or_icm",
-            "mobile_or_desktop"
+            "mobile_or_desktop",
+            "automation_and_integrations"
           ]
         },
         "active_phases": {
           "type": "array",
           "items": { "type": "integer", "minimum": 0, "maximum": 11 }
+        },
+        "active_brains": {
+          "type": "array",
+          "items": { "type": "string" }
         },
         "selected_skills": {
           "type": "array",
@@ -77,6 +83,54 @@
               "item": { "type": "string" },
               "reason": { "type": "string" }
             }
+          }
+        }
+      }
+    },
+    "connectivity": {
+      "type": "object",
+      "properties": {
+        "platforms": { "type": "array", "items": { "type": "string" } },
+        "deployment_target": { "type": "string" },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["service", "account_label"],
+            "properties": {
+              "service": { "type": "string" },
+              "account_label": { "type": "string" },
+              "environment": { "type": "string" },
+              "auth_method": { "type": "string" }
+            }
+          }
+        },
+        "mcp_servers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "status"],
+            "properties": {
+              "name": { "type": "string" },
+              "transport": {
+                "type": "string",
+                "enum": ["stdio", "streamable_http", "sse_via_bridge", "none"]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["connected", "available", "missing", "not_needed"]
+              },
+              "source": { "type": "string" }
+            }
+          }
+        },
+        "webhook_security": {
+          "type": "object",
+          "properties": {
+            "hmac_verified": { "type": "boolean" },
+            "timestamp_replay_window_sec": { "type": "integer", "minimum": 0 },
+            "idempotency_store": { "type": "string" },
+            "dead_letter_strategy": { "type": "string" }
           }
         }
       }
@@ -147,6 +201,14 @@
           "enum": ["infisical", "platform_native", "local_env_only", "none_needed"]
         },
         "auth_strategy": { "type": "string" }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "employee_handoff_pack": { "type": "boolean" },
+        "docs_dir": { "type": "string" },
+        "preserve_project_memory_on_sanitize": { "type": "boolean" }
       }
     },
     "demo": {
